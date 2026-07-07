@@ -66,10 +66,10 @@
   .cur {
     position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
     background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 999;
-    opacity: 0; transition: opacity .3s, transform .25s;
+    opacity: 0; transition: opacity .3s, width .25s, height .25s;
   }
   html.cursor-on .cur { opacity: 1; }
-  html.cursor-hover .cur { transform: scale(4.5); }
+  html.cursor-hover .cur { width: 45px; height: 45px; }
   @media (hover: none) { .cur { display: none; } }
 
   .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
