@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vedant Deshmukh — Software Engineer</title>
-<meta name="description" content="Vedant Deshmukh is a software engineer in Mumbai — distributed systems, decision engines and config architecture at Nimbbl; medical-imaging AI research in press with Springer.">
+<meta name="description" content="Vedant Deshmukh — software engineer at Nimbbl, Mumbai. Payment infrastructure: transaction routing, merchant configuration, airline integrations. Medical-imaging AI research in press with Springer.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230C0C0B'/><text x='50' y='72' font-size='64' font-family='monospace' fill='%23D3F94A' text-anchor='middle'>V</text></svg>">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600&f[]=satoshi@400,500&display=swap" rel="stylesheet">
@@ -321,9 +321,10 @@
       <span class="row two"><span class="w"><span class="thin">Desh</span>mukh</span></span>
     </h1>
     <div class="h-sub">
-      <p class="rv">Software engineer in Mumbai. I design <b>distributed systems</b> —
-        decision engines, config hierarchies, protocol bridges — and my
-        <b>medical-imaging AI research</b> is in press with Springer.</p>
+      <p class="rv">Software engineer at Nimbbl, Mumbai. I build <b>payment
+        infrastructure</b>: transaction routing, merchant configuration, airline
+        integrations. Co-author of <b>medical-imaging AI research</b> in press
+        with Springer.</p>
       <div class="h-meta rv">
         <span class="mono acc">● Open to interesting problems</span>
         <span class="mono">Mumbai, IN — <span id="clock">…</span></span>
@@ -354,7 +355,7 @@
     <div class="htrack">
       <div class="wintro">
         <h2>Selected<span class="thin">Work</span></h2>
-        <p>Five production systems, each a different engineering problem — decisions under uncertainty, config inheritance, safe concurrent editing, protocol translation, async throughput.</p>
+        <p>Five systems running in production at Nimbbl, from a live transaction-routing engine to the platform the operations team works in.</p>
         <span class="mono" id="wcue">01 — Five systems ↓</span>
       </div>
 
@@ -364,9 +365,9 @@
           <div class="org mono"><span>Decision systems</span><span>2024 — 25</span></div>
         </div>
         <h3>Success-Rate Routing Engine</h3>
-        <p>A live decision system that picks a route for every transaction. Per-partner success scores over rolling windows, sliced by payment mode, bank, network, issuer and BIN — plus a volume-aware exploration strategy that keeps low-traffic routes measurable. The classic explore/exploit trade-off, running in production, with cooldowns against thrashing and automatic route recovery.</p>
+        <p>Replaced static priority routing across ~30 payment-provider integrations. Every transaction is routed by per-partner success-rate scores, computed over rolling windows and sliced by payment mode, bank, network, issuer and BIN. A second, volume-aware strategy samples traffic to low-volume providers so their scores stay reliable, with cooldowns against route thrashing and automatic recovery of preferred routes.</p>
         <div class="foot">
-          <span class="big">+7%<small>success rate, simulated on prod traffic</small></span>
+          <span class="big">+7%<small>success rate, simulated on a month of prod traffic</small></span>
           <div class="tags mono"><span>Kotlin</span><span>Rolling windows</span><span>~30 integrations</span></div>
         </div>
       </article>
@@ -377,7 +378,7 @@
           <div class="org mono"><span>Config architecture</span><span>2025 — now</span></div>
         </div>
         <h3>Orbit</h3>
-        <p>Entity-level configuration across a Partner → Merchant → Sub-merchant hierarchy: credentials, modes and fee plans with config versioning and effective-config resolution across levels — the inheritance problem every multi-tenant platform eventually hits. Also defined the platform's change-tracking architecture, a generic Hibernate event listener feeding an external change-streamer; the decision framework was adopted across teams.</p>
+        <p>Entity-level configuration for a Partner → Merchant → Sub-merchant hierarchy: credentials, payment modes and fee plans, versioned, with effective-config resolution across all three levels. I also designed the platform's change-tracking architecture — a generic Hibernate event listener feeding an external change-streamer — and documented the decision framework, since adopted by other teams.</p>
         <div class="foot">
           <span class="big">3-tier<small>hierarchy, one resolved config</small></span>
           <div class="tags mono"><span>Kotlin · Spring Boot</span><span>PostgreSQL · Hazelcast</span><span>Command Centre</span></div>
@@ -390,9 +391,9 @@
           <div class="org mono"><span>Rules engine</span><span>2025 — now</span></div>
         </div>
         <h3>Pulse</h3>
-        <p>The data and validation layer of a rules-authoring backend — reusable rule blocks replacing brittle per-row configs. Revision-based editing with pessimistic locking so concurrent editors can't clobber each other's changes, cross-entity validations, and bulk CSV import for operating at scale.</p>
+        <p>The data and validation layer of a rules-authoring backend, where reusable rule blocks replace brittle per-row routing configs. Revision-based editing with pessimistic locking keeps concurrent editors from overwriting each other, plus cross-entity validation and bulk CSV import for large rule sets.</p>
         <div class="foot">
-          <span class="big">0<small>clobbered edits — revision-locked writes</small></span>
+          <span class="big">0<small>lost updates, by design — pessimistic locking</small></span>
           <div class="tags mono"><span>Kotlin · Spring Boot</span><span>Pessimistic locking</span><span>Command Centre</span></div>
         </div>
       </article>
@@ -403,7 +404,7 @@
           <div class="org mono"><span>Protocol bridge</span><span>2024 — now</span></div>
         </div>
         <h3>Skypay UOP</h3>
-        <p>A SOAP↔REST proxy that carries an entire airline's payment traffic. Decades-old enterprise protocol on one side, modern APIs on the other — I own the seam, shipping new flows against legacy airline systems without dropping a transaction.</p>
+        <p>A SOAP↔REST proxy that carries Air India Express's entire payment traffic through Nimbbl. Decades-old airline systems on one side, modern payment APIs on the other. I maintain and extend it, shipping new payment flows and requirement-driven changes against the legacy side.</p>
         <div class="foot">
           <span class="big">100%<small>of Air India Express's payment traffic</small></span>
           <div class="tags mono"><span>Kotlin · JDK 17</span><span>SOAP ↔ REST</span><span>Legacy integration</span></div>
@@ -416,7 +417,7 @@
           <div class="org mono"><span>Async platform</span><span>2024 — 25</span></div>
         </div>
         <h3>Partner Success Platform</h3>
-        <p>Async internal platform for operational workflows — separate read/write DB pools for throughput isolation. Led a 4–5 person team through framework onboarding, reviews and task breakdown, and refactored the legacy codebase from 25,000 lines down to 7,000.</p>
+        <p>An async platform for partner-success scripts and operational workflows, with separate read and write DB pools for throughput isolation. I led a 4–5 person team through framework onboarding, code reviews and task breakdown, and cut the legacy codebase from 25,000 lines to 7,000.</p>
         <div class="foot">
           <span class="big">25K→7K<small>lines of code, same behaviour</small></span>
           <div class="tags mono"><span>Python · asyncio</span><span>SQLAlchemy</span><span>Team lead</span></div>
@@ -434,14 +435,14 @@
   </div>
   <div class="wrap">
     <div>
-      <h2 class="rv">Machines that read mammograms</h2>
+      <h2 class="rv">Deep learning for mammography</h2>
       <div class="award rv">Best Application Paper — IIT Roorkee-hosted conference</div>
       <p class="ptitle rv">Enhancing Interpretability and Diagnostic Accuracy in CNN-Based Mammography Analysis</p>
     </div>
     <div class="body">
-      <p class="rv">A dual-task CNN — a customized Xception — that classifies breast density across four classes and malignancy in one pass, trained on 7,632 clinically annotated mammograms in collaboration with Fortis Hospital. Iterated from a 75% baseline to <b>99.7% published density-classification accuracy</b>.</p>
-      <p class="rv">The paper focuses on diagnostic accuracy <b>and explainability</b> — a model radiologists can interrogate, not just trust. In press: <b>Springer Proceedings in Mathematics &amp; Statistics, 2026</b>.</p>
-      <p class="rv">Off the page: invited speaker at Xavier Institute of Engineering's <b>AI in Healthcare</b> outreach program — a session on <b>Programming NLP in Healthcare</b>, exploring AI and natural language processing in clinical contexts (Sept 2025).</p>
+      <p class="rv">A dual-task CNN, built on a customized Xception, that classifies breast density (four classes) and malignancy (binary) in a single pass. Trained on 7,632 clinically annotated mammograms in collaboration with Fortis Hospital; density-classification accuracy went from a 75% baseline to a published <b>99.7%</b>.</p>
+      <p class="rv">The other half of the paper is <b>explainability</b>: making the model's decisions inspectable, so a radiologist can check its reasoning against their own. Awarded Best Application Paper at an IIT Roorkee-hosted conference; in press with <b>Springer Proceedings in Mathematics &amp; Statistics, 2026</b>.</p>
+      <p class="rv">Invited speaker at Xavier Institute of Engineering — sessions on <b>programming with biomedical imaging and NLP in healthcare</b> (September 2025).</p>
       <div class="rstats rv">
         <div><span class="n">99.7%</span><span class="mono">Published accuracy</span></div>
         <div><span class="n">7,632</span><span class="mono">Annotated images</span></div>
@@ -454,23 +455,23 @@
 
 <section id="open" class="sec-pad">
   <div class="kick">
-    <h2 class="rv">Early &amp; open</h2>
+    <h2 class="rv">Side projects</h2>
     <span class="mono">03 — Code</span>
   </div>
   <div class="row">
     <a class="repo rv" href="https://github.com/vedant218/Khayaal" target="_blank" rel="noopener">
       <div class="rt mono"><span>Java · Android</span><span>★ 3</span></div>
-      <div><h3>Khayaal</h3><p>An app built to help dementia patients — reminders, familiar faces, and routines that don't get lost.</p></div>
+      <div><h3>Khayaal</h3><p>Android app for dementia patients: reminders, familiar faces, and daily routines in one place.</p></div>
       <div class="lang mono"><span>github.com/vedant218</span><span>↗</span></div>
     </a>
     <a class="repo rv" href="https://github.com/vedant218/DStracted" target="_blank" rel="noopener">
       <div class="rt mono"><span>JavaScript</span><span>★ 2</span></div>
-      <div><h3>DStracted</h3><p>A website where students learn data structures visually — built to make the invisible obvious.</p></div>
+      <div><h3>DStracted</h3><p>Step-by-step visualizations of data structures, built for students learning them the first time.</p></div>
       <div class="lang mono"><span>github.com/vedant218</span><span>↗</span></div>
     </a>
     <a class="repo rv" href="https://github.com/vedant218/soilfertility" target="_blank" rel="noopener">
       <div class="rt mono"><span>Jupyter · ML</span><span>★ 1</span></div>
-      <div><h3>Soil Fertility MCDM</h3><p>Comparative study of multi-criteria decision-making techniques applied to soil fertility analysis.</p></div>
+      <div><h3>Soil Fertility MCDM</h3><p>Comparative study of multi-criteria decision-making methods on soil-fertility data.</p></div>
       <div class="lang mono"><span>github.com/vedant218</span><span>↗</span></div>
     </a>
   </div>
@@ -484,8 +485,8 @@
   </div>
   <div class="wrap">
     <div class="bio">
-      <p class="rv">I like systems where <em>correctness is non-negotiable</em> — money that must move, scans that must be read right.</p>
-      <p class="sub rv">Computer Engineering at Thadomal Shahani, class of 2024. Days at Nimbbl building the systems in the case studies above; evenings on research now in press with Springer, invited lectures on biomedical AI, and the occasional app for someone who needs one — dementia patients, students, farmers. I care about the boring things — audit trails, idempotency, memory profiles — because that's where trust lives.</p>
+      <p class="rv">I work on systems where <em>a wrong answer is expensive</em> — payments and medical imaging.</p>
+      <p class="sub rv">Computer Engineering at Thadomal Shahani, class of 2024. Joined Nimbbl as an intern in October 2024, SDE-1 since February 2025; everything in the case studies above is day-job work. The mammography research ran alongside those first months and is now in press with Springer. The side projects are older, from college. Most of what I actually spend time on is unglamorous: audit trails, idempotent retries, memory profiles.</p>
     </div>
     <div class="stack rv">
       <h4>Languages</h4>
@@ -649,6 +650,9 @@
   if (noanim || !window.gsap) {
     document.documentElement.classList.add('no-loader');
     loader.remove();
+    /* counters never animate on this path — show final values */
+    document.querySelectorAll('[data-count]').forEach(el =>
+      el.innerText = (+el.dataset.count).toFixed(+(el.dataset.dec || 0)));
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
