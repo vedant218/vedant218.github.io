@@ -148,7 +148,28 @@ details p { margin: 0 0 16px; font-size: 14px; color: var(--muted); max-width: 5
   .cams { left: 8px; bottom: 8px; }
   .cams button { padding: 0 10px; }
 }
-.cams[hidden] { display: none; }
+.cams[hidden], .modes[hidden], .explode[hidden] { display: none; }
+.stage.night { background: #2A2622; }
+.stage.night .hint { color: #D8CFC1; }
+.hint.done { opacity: 0; transition: opacity .6s; }
+.modes { position: absolute; top: 16px; left: 16px; display: flex; gap: 2px; padding: 2px; border-radius: 4px; background: rgba(234,231,226,.92); }
+.modes button, .explode { min-height: 40px; padding: 0 14px; border: 0; border-radius: 3px; background: none;
+  font: 400 13px/1 var(--mono); color: var(--ink); cursor: pointer; }
+.modes button:hover, .explode:hover { background: rgba(36,37,42,.08); }
+.modes button[aria-pressed=true], .explode[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.explode { position: absolute; right: 16px; bottom: 16px; min-height: 48px; padding: 0 18px; background: rgba(234,231,226,.94); border-radius: 4px; }
+.tags { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.tag { position: absolute; left: 0; top: 0; padding: 8px 11px; border-radius: 4px; background: rgba(234,231,226,.95);
+  font: 500 13px/1.25 var(--sans); color: var(--ink); white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.tag.left::before { left: auto; right: -16px; }
+.tag small { display: block; margin-top: 2px; font: 400 11px/1.3 var(--mono); color: var(--muted); }
+.tag::before { content: ""; position: absolute; left: -16px; top: var(--dy, 50%); width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px rgba(234,231,226,.9); }
+@media (max-width: 760px) {
+  .modes { top: 8px; left: 8px; } .explode { right: 8px; bottom: 8px; }
+  .cams [data-cam=top], .cams [data-cam=reset] { display: none; }
+  .tag { font-size: 11px; padding: 6px 8px; } .tag small { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .hint.show { display: block; top: 16px; left: 16px; right: auto; bottom: auto; }
 .hint { position: absolute; right: 16px; top: 16px; margin: 0; font: 400 12px/1 var(--mono); color: #4A463F; }
@@ -156,14 +177,20 @@ details p { margin: 0 0 16px; font-size: 14px; color: var(--muted); max-width: 5
 </head>
 <body>
 <div class="app">
-  <main class="stage" id="stage">
+  <main class="stage night" id="stage">
     <div class="cams" role="group" aria-label="Camera">
       <button type="button" data-cam="front">Front</button>
       <button type="button" data-cam="three">3/4</button>
       <button type="button" data-cam="top">Top</button>
       <button type="button" data-cam="reset">Reset view</button>
     </div>
-    <p class="hint" id="hint">Drag to orbit, scroll to zoom</p>
+    <div class="modes" role="group" aria-label="Room light">
+      <button type="button" data-mode="day" aria-pressed="false">Day</button>
+      <button type="button" data-mode="evening" aria-pressed="true">Evening</button>
+    </div>
+    <button type="button" class="explode" id="explode" aria-pressed="false">How it’s built</button>
+    <div class="tags" id="tags" aria-hidden="true"></div>
+    <p class="hint" id="hint">Grab the shade to pose the lamp · drag the room to orbit</p>
   </main>
 
   <aside class="rail">
@@ -297,14 +324,13 @@ const LEAD_DAYS = { bone: 8, sage: 8, graphite: 8, oxblood: 11, brass: 15 }; // 
 const SHADE_D = { cone: 26, dome: 24, drum: 16 };                       // cm
 const FOOT = { round: 'Ø 22 cm', square: '26 × 22 cm' };
 const KG = { base: { round: 2.6, square: 3.1 }, shade: { cone: 0.5, dome: 0.6, drum: 0.45 } };
-const armLen = cm => 0.8 + (cm - 30) * 0.03;  // scene units; 1 unit ≈ 36 cm
+const HEAD_X = 0.85, headY = cm => 0.95 + (cm - 30) * 0.025; // lamp head position, scene units; 1 unit ≈ 36 cm
 const UNIT_CM = 36;
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const priceOf = s => BASE_PRICE + PRICE.shade[s.shade] + PRICE.finish[s.finish] + PRICE.base[s.base] + PRICE.k[s.k];
 function specsOf(s) {
-  const a = armLen(s.arm);
-  const h = (0.09 + a * Math.cos(0.17) * 0.99 + 0.95 * Math.sin(0.3) + 0.06) * UNIT_CM;
-  const r = (0.95 * Math.cos(0.3) - 0.12 * a + 0.12 + 0.2) * UNIT_CM;
+  const h = (0.22 + headY(s.arm) + 0.08) * UNIT_CM;
+  const r = (0.05 + HEAD_X + 0.2) * UNIT_CM;
   const kg = KG.base[s.base] + KG.shade[s.shade] + 0.9 + (s.finish === 'brass' ? 0.3 : 0);
   return { h: Math.round(h), r: Math.round(r), d: SHADE_D[s.shade], f: FOOT[s.base], kg: kg.toFixed(1) };
 }
@@ -429,54 +455,88 @@ try {
     import('three/addons/controls/OrbitControls.js'),
     import('three/addons/geometries/RoundedBoxGeometry.js'),
     import('three/addons/environments/RoomEnvironment.js'),
+    import('three/addons/postprocessing/EffectComposer.js'),
+    import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'),
+    import('three/addons/postprocessing/OutputPass.js'),
   ]);
   view = make3D(THREE, ...mods);
 } catch (e) {
   view = makeSVG();
 }
 commit(true);
+// dragging the shade moves the arm-height slider (and the specs) with it
+view.onArm = cm => {
+  if (cm === state.arm) return;
+  state = { ...state, arm: cm };
+  history.replaceState(null, '', toHash(state));
+  syncUI();
+};
 
 // ---------- 3D view ----------
-function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironment }) {
+function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironment }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const renderer = new THREE.WebGLRenderer({ antialias: true }); // throws without WebGL -> fallback
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.domElement.setAttribute('role', 'img');
-  renderer.domElement.setAttribute('aria-label', 'Live 3D render of the configured desk lamp on a wooden desk. Drag to orbit.');
-  stage.prepend(renderer.domElement);
+  const canvas = renderer.domElement;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Live 3D render of the configured desk lamp on a wooden desk. Drag the shade to pose the lamp; drag elsewhere to orbit.');
+  stage.prepend(canvas);
+  const tagsEl = $('tags');
+
+  // shade dragging listens first, so a grab on the shade never reaches OrbitControls
+  let onShade = null;
+  canvas.addEventListener('pointerdown', e => onShade && onShade(e), true);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#CFC8BE');
+  const DAY_BG = new THREE.Color('#CFC8BE'), NIGHT_BG = new THREE.Color('#2A2622');
+  scene.background = NIGHT_BG.clone();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.minDistance = 2.2; controls.maxDistance = 7;
   controls.maxPolarAngle = Math.PI * 0.48;
   controls.minAzimuthAngle = -Math.PI * 0.42; controls.maxAzimuthAngle = Math.PI * 0.42;
-  controls.autoRotate = !reduced; controls.autoRotateSpeed = 0.5;
+  controls.autoRotateSpeed = 0.5;
 
   const CAMS = {
-    three: { pos: V(2.2, 2.0, 3.5), target: V(-0.2, 0.85, -0.7) },
-    front: { pos: V(-0.2, 1.1, 4.0), target: V(-0.2, 0.85, -0.7) },
-    top:   { pos: V(-0.3, 6.0, 0.2), target: V(-0.3, 0.3, -0.7) },
+    three:   { pos: V(2.2, 2.0, 3.5), target: V(-0.2, 0.85, -0.7) },
+    front:   { pos: V(-0.2, 1.1, 4.0), target: V(-0.2, 0.85, -0.7) },
+    top:     { pos: V(-0.3, 6.0, 0.2), target: V(-0.3, 0.3, -0.7) },
+    explode: { pos: V(3.0, 2.3, 3.6), target: V(-0.35, 1.0, -0.75) },
   };
   CAMS.reset = CAMS.three;
-  camera.position.copy(CAMS.three.pos); controls.target.copy(CAMS.three.target); controls.update();
+  const INTRO_FROM = { pos: V(0.9, 0.45, 1.5), target: V(0.1, 0.5, -0.7) };
+  let intro = reduced ? null : { t: 0 };
+  const cam0 = intro ? INTRO_FROM : CAMS.three;
+  camera.position.copy(cam0.pos); controls.target.copy(cam0.target); controls.update();
+  controls.autoRotate = false;
   let fly = null;
-  controls.addEventListener('start', () => { controls.autoRotate = false; fly = null; });
+  controls.addEventListener('start', () => { controls.autoRotate = false; fly = null; intro = null; });
   for (const b of document.querySelectorAll('[data-cam]')) b.addEventListener('click', () => {
     fly = CAMS[b.dataset.cam];
-    controls.autoRotate = false;
+    if (b.dataset.cam === 'reset') { pose.x = HEAD_X; pose.y = headY(last.arm); pose.yaw = 0; solve(); api.onArm?.(last.arm); }
+    controls.autoRotate = false; intro = null;
     if (reduced) { camera.position.copy(fly.pos); controls.target.copy(fly.target); fly = null; }
   });
+
+  // post: bloom makes the bulb and the inside of the shade glow
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.55, 0.85);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
 
   // desk: procedural wood-ish streaks drawn into a canvas, no downloaded textures
   function woodTexture() {
@@ -541,59 +601,74 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   rim.position.set(4, 3, -1);
   scene.add(hemi, key, rim);
 
-  // lamp
+
+  // ---------- the lamp: a real joint chain (turret -> shoulder -> elbow -> wrist -> shade) ----------
   const lamp = new THREE.Group();
   lamp.position.set(-0.75, 0, -0.75);
   scene.add(lamp);
   const finishMat = new THREE.MeshStandardMaterial();
   const innerMat = new THREE.MeshStandardMaterial({ color: '#F4EFE6', roughness: 0.8, side: THREE.BackSide, emissive: '#FFB46B', emissiveIntensity: 0 });
   const bulbMat = new THREE.MeshStandardMaterial({ color: '#FFF8EE', emissive: '#FFB46B', emissiveIntensity: 0 });
-
   const brassMat = new THREE.MeshStandardMaterial({ color: '#D6B06C', metalness: 0.85, roughness: 0.28, envMapIntensity: 4 });
   const darkMat = new THREE.MeshStandardMaterial({ color: '#1E1E1F', metalness: 0.4, roughness: 0.5 });
   const cordMat = new THREE.MeshStandardMaterial({ color: '#2B2724', roughness: 0.95 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: '#B9BEC4', metalness: 1, roughness: 0.3, envMapIntensity: 3 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: '#3A3836', metalness: 0.6, roughness: 0.7 });
+
   const BASES = {
     round: new THREE.CylinderGeometry(0.4, 0.44, 0.09, 64),
     square: new RoundedBoxGeometry(0.74, 0.09, 0.62, 4, 0.04),
   };
+  const baseShell = new THREE.Group(); lamp.add(baseShell);
   const base = solid(new THREE.Mesh(BASES.round, finishMat));
-  base.position.y = 0.045;
-  lamp.add(base);
+  base.position.y = 0.045; baseShell.add(base);
+  const sw = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), brassMat));
+  baseShell.add(sw);
+  const weight = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.05, 48), ironMat)); // hidden inside the base until exploded
+  weight.position.y = 0.03; lamp.add(weight);
+  const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    V(-0.2, 0.04, -0.12), V(-0.42, 0.014, -0.2), V(-0.62, 0.014, -0.38), V(-0.5, 0.014, -0.52), V(-0.28, 0.014, -0.56), V(-0.05, 0.014, -0.6),
+  ]), 80, 0.013, 10), cordMat);
+  cord.castShadow = true; lamp.add(cord);
 
-  // a rod is a unit cylinder stretched between two points
-  const rodGeo = new THREE.CylinderGeometry(1, 1, 1, 24);
-  const rod = r => { const m = solid(new THREE.Mesh(rodGeo, finishMat)); m.scale.set(r, 1, r); lamp.add(m); return m; };
-  function placeRod(m, a, b) {
-    const d = b.clone().sub(a);
-    m.position.copy(a).addScaledVector(d, 0.5);
-    m.scale.y = d.length();
-    m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  const turret = new THREE.Group(); turret.position.set(0.05, 0.09, 0); lamp.add(turret);
+  const collar = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.05, 32), finishMat));
+  collar.position.y = 0.025; turret.add(collar);
+  for (const sgn of [-1, 1]) {
+    const plate = solid(new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.14, 0.014, 2, 0.006), finishMat));
+    plate.position.set(0, 0.1, sgn * 0.064); turret.add(plate);
   }
-  const lower = rod(0.028), upper = rod(0.024);
-  // hinges: a barrel across the arm with brass tension caps on both ends
-  function hinge(r, len) {
+  const caps = [];
+  function hinge(parent, r, len) {
     const g = new THREE.Group();
     const barrel = solid(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 32), finishMat));
     barrel.rotation.x = Math.PI / 2; g.add(barrel);
     for (const sgn of [-1, 1]) {
       const cap = solid(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r * 0.78, 0.018, 32), brassMat));
       cap.rotation.x = Math.PI / 2; cap.position.z = sgn * (len / 2 + 0.009); g.add(cap);
+      caps.push({ cap, sgn, z0: len / 2 + 0.009 });
     }
-    lamp.add(g); return g;
+    parent.add(g); return g;
   }
-  const footHinge = hinge(0.045, 0.1);
-  const elbow = hinge(0.05, 0.11);
-  const knuckle = hinge(0.04, 0.09);
-  // base: brass switch button and a short collar where the arm meets the base
-  const sw = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), brassMat));
-  lamp.add(sw);
-  const collar = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 32), finishMat));
-  lamp.add(collar);
-  // cord: braided cable leaving the back of the base and running to the wall
-  const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    V(-0.2, 0.04, -0.12), V(-0.42, 0.014, -0.2), V(-0.62, 0.014, -0.38), V(-0.5, 0.014, -0.52), V(-0.28, 0.014, -0.56), V(-0.05, 0.014, -0.6),
-  ]), 80, 0.013, 10), cordMat);
-  cord.castShadow = true; lamp.add(cord);
+  const twin = (parent, len, r, gap) => {
+    for (const sgn of [-1, 1]) {
+      const m = solid(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), finishMat));
+      m.position.set(0, len / 2, sgn * gap); parent.add(m);
+    }
+  };
+  const L1 = 0.95, L2 = 0.9, SHOULDER_Y = 0.13;
+  const shoulder = new THREE.Group(); shoulder.position.y = SHOULDER_Y; turret.add(shoulder);
+  hinge(shoulder, 0.04, 0.1);
+  twin(shoulder, L1, 0.015, 0.034);
+  const elbow = new THREE.Group(); elbow.position.y = L1; shoulder.add(elbow);
+  hinge(elbow, 0.046, 0.115);
+  twin(elbow, L2, 0.013, 0.028);
+  const wrist = new THREE.Group(); wrist.position.y = L2; elbow.add(wrist);
+  hinge(wrist, 0.036, 0.09);
+  const head = new THREE.Group(); wrist.add(head);
+  const neck = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.06, 16), finishMat));
+  neck.position.y = -0.03; head.add(neck);
+  const shade = new THREE.Group(); shade.position.y = -0.05; head.add(shade);
 
   // shade profiles, listed opening-first so lathe normals face outward
   const lathe = pts => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 72);
@@ -602,22 +677,21 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     dome: lathe([...Array(17)].map((_, i) => { const t = (Math.PI / 2) * (1 - i / 16); return [0.34 * Math.sin(t) + 0.005, 0.34 * Math.cos(t) - 0.34]; }).concat([[0.004, 0]])),
     drum: lathe([[0.22, -0.38], [0.22, 0], [0.05, 0.01]]),
   };
-  const shade = new THREE.Group(); lamp.add(shade);
+  const RIM = { cone: [0.36, -0.40], dome: [0.345, -0.34], drum: [0.22, -0.38] };
+  const BEAM_R = { cone: 0.95, dome: 0.85, drum: 0.5 }, BEAM_H = 1.8, BULB_Y = -0.13;
   const shadeBody = new THREE.Group(); shade.add(shadeBody);
   const shadeOut = solid(new THREE.Mesh(SHADES.dome, finishMat));
   const shadeIn = new THREE.Mesh(SHADES.dome, innerMat);
-  shadeBody.add(shadeOut, shadeIn);
-  const RIM = { cone: [0.36, -0.40], dome: [0.345, -0.34], drum: [0.22, -0.38] };
   const shadeRim = solid(new THREE.Mesh(new THREE.TorusGeometry(1, 0.008, 10, 96), finishMat));
-  shadeRim.rotation.x = Math.PI / 2; shadeBody.add(shadeRim);
+  shadeRim.rotation.x = Math.PI / 2;
+  shadeBody.add(shadeOut, shadeIn, shadeRim);
   const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.045, 0.09, 24), darkMat);
   socket.position.y = -0.05; shade.add(socket);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 24, 16), bulbMat);
-  bulb.position.y = -0.13;
-  shade.add(bulb);
+  bulb.position.y = BULB_Y; shade.add(bulb);
 
   const spot = new THREE.SpotLight('#FFB46B', 0, 9, 0.8, 0.7, 1.6);
-  spot.position.copy(bulb.position);
+  spot.position.y = BULB_Y;
   spot.target.position.set(0, -3, 0);
   spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.radius = 4;
   spot.shadow.camera.near = 0.05;
@@ -625,35 +699,216 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   const glow = new THREE.PointLight('#FFB46B', 0, 4, 1.5); // soft spill so the wall reads warm
   glow.position.set(0, -0.3, 0); shade.add(glow);
 
-  function layoutArm(armLen) {
-    const foot = V(0.12, 0.09, 0);
-    const elbowP = foot.clone().add(V(-0.12, Math.cos(0.17), -0.06).normalize().multiplyScalar(armLen));
-    const knuckleP = elbowP.clone().add(V(Math.cos(0.3), Math.sin(0.3), 0.08).normalize().multiplyScalar(0.95));
-    placeRod(lower, foot, elbowP); placeRod(upper, elbowP, knuckleP);
-    elbow.position.copy(elbowP); knuckle.position.copy(knuckleP);
-    footHinge.position.copy(foot).add(V(0, 0.03, 0)); collar.position.set(foot.x, 0.1, foot.z);
-    shade.position.copy(knuckleP).add(V(0.02, -0.04, 0));
-    shade.rotation.set(-0.12, 0, 0.42);
+  // visible beam: an open cone, brightest at the bulb, fading out and toward its edges
+  const beamMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color() }, uI: { value: 0 } },
+    vertexShader: `varying float vH; varying vec3 vN; varying vec3 vV;
+      void main() { vH = uv.y; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uI; varying float vH; varying vec3 vN; varying vec3 vV;
+      void main() { float edge = pow(abs(dot(vN, vV)), 2.0); float fall = pow(vH, 1.8);
+        gl_FragColor = vec4(uColor * uI * edge * fall, 1.0); }`,
+  });
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(1, BEAM_H, 64, 1, true), beamMat);
+  beam.position.y = BULB_Y - BEAM_H / 2; beam.renderOrder = 2; shade.add(beam);
+
+  // counterbalance springs, re-stretched every frame between the turret and the lower arm
+  const helixGeo = (() => {
+    const pts = [], turns = 18, n = turns * 14;
+    for (let i = 0; i <= n; i++) { const t = i / n, a = t * turns * Math.PI * 2; pts.push(V(Math.cos(a) * 0.021, t, Math.sin(a) * 0.021)); }
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, 0.0045, 6);
+  })();
+  const springs = [-1, 1].map(sgn => { const m = new THREE.Mesh(helixGeo, steelMat); m.castShadow = true; turret.add(m); return { m, sgn }; });
+  const UP = V(0, 1, 0), tA = V(), tB = V(), tD = V();
+  function placeSprings() {
+    const c = Math.cos(shoulder.rotation.z), s = Math.sin(shoulder.rotation.z), px = -0.05, py = 0.42;
+    for (const sp of springs) {
+      tA.set(-0.1, 0.05, sp.sgn * 0.05);
+      tB.set(px * c - py * s, shoulder.position.y + px * s + py * c, sp.sgn * 0.05);
+      tD.subVectors(tB, tA);
+      sp.m.position.copy(tA); sp.m.scale.set(1, tD.length(), 1);
+      sp.m.quaternion.setFromUnitVectors(UP, tD.normalize());
+    }
   }
 
+  // dust in the beam: points that only light up while they are inside the cone
+  const DN = 340, d0 = new Float32Array(DN * 3), dPos = new Float32Array(DN * 3), dCol = new Float32Array(DN * 3), dS = new Float32Array(DN);
+  for (let i = 0; i < DN; i++) {
+    d0[i * 3] = -0.45 + Math.random() * 2.0; d0[i * 3 + 1] = 0.03 + Math.random() * 1.5; d0[i * 3 + 2] = -1.25 + Math.random() * 1.45;
+    dS[i] = 0.4 + Math.random();
+  }
+  const dGeo = new THREE.BufferGeometry();
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+  dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
+  const dotTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c);
+  })();
+  const dustPts = new THREE.Points(dGeo, new THREE.PointsMaterial({ size: 0.016, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  dustPts.frustumCulled = false; scene.add(dustPts);
+  const inv = new THREE.Matrix4(), tP = V();
+  function dust(t) {
+    const k = cur.level * clamp(N.x, 0, 1) * (1 - clamp(E.x * 3, 0, 1));
+    dustPts.visible = k > 0.01;
+    if (!dustPts.visible) return false;
+    shade.updateWorldMatrix(true, false); inv.copy(shade.matrixWorld).invert();
+    const slope = BEAM_R[last.shade] / BEAM_H;
+    for (let i = 0; i < DN; i++) {
+      const s = dS[i];
+      const x = d0[i * 3] + Math.sin(t * 0.21 * s + i) * 0.05;
+      const y = d0[i * 3 + 1] + Math.sin(t * 0.13 * s + i * 1.7) * 0.06;
+      const z = d0[i * 3 + 2] + Math.cos(t * 0.17 * s + i * 0.9) * 0.05;
+      dPos[i * 3] = x; dPos[i * 3 + 1] = y; dPos[i * 3 + 2] = z;
+      tP.set(x, y, z).applyMatrix4(inv);
+      const along = BULB_Y - tP.y;
+      let f = 0;
+      if (along > 0.05) f = clamp(1 - Math.hypot(tP.x, tP.z) / (along * slope), 0, 1) * clamp(1 - along / BEAM_H, 0, 1);
+      f *= k * 3.5 * (0.55 + 0.45 * Math.sin(t * 1.3 * s + i));
+      dCol[i * 3] = cur.light.r * f; dCol[i * 3 + 1] = cur.light.g * f; dCol[i * 3 + 2] = cur.light.b * f;
+    }
+    dGeo.attributes.position.needsUpdate = true; dGeo.attributes.color.needsUpdate = true;
+    return true;
+  }
+
+  // labels for the exploded view, pinned to parts of the lamp
+  const TAGS = [
+    { t: 'Spun steel shade', s: 'Hand-spun on a lathe, 0.8 mm', at: () => shade.localToWorld(tP.set(0.12, -0.02, 0)) },
+    { t: 'E27 socket, 8 W LED', s: 'Dimmable, CRI 95', at: () => bulb.getWorldPosition(tP) },
+    { t: 'Brass friction hinge', s: 'Re-tension it with a coin', at: () => elbow.getWorldPosition(tP) },
+    { t: 'Counterbalance springs', s: 'Hold any pose, no clamps', at: () => turret.localToWorld(tP.set(-0.08, 0.35, 0.06)) },
+    { t: 'Cast-iron weight', s: '1.9 kg, keeps it planted', at: () => lamp.localToWorld(tP.set(0.22, 0.05, 0.18)) },
+  ];
+  tagsEl.innerHTML = TAGS.map(g => `<div class="tag">${g.t}<small>${g.s}</small></div>`).join('');
+  const tagEls = [...tagsEl.children];
+  function placeTags() {
+    const o = clamp((E.x - 0.55) / 0.35, 0, 1);
+    tagsEl.style.opacity = o;
+    if (o === 0) return;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const boxes = TAGS.map((g, i) => {
+      const el = tagEls[i], ew = el.offsetWidth, eh = el.offsetHeight;
+      const p = g.at().project(camera), x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+      const left = x + 16 + ew > w - 8; // no room on the right: hang the label to the left of its part
+      el.classList.toggle('left', left);
+      return { el, x: left ? x - 16 - ew : x + 16, y: y - eh / 2, w: ew, h: eh, ay: y };
+    }).sort((a, b) => a.y - b.y);
+    // push overlapping labels down; the marker dot stays level with the part it names
+    boxes.forEach((b, i) => {
+      for (let j = 0; j < i; j++) {
+        const o = boxes[j];
+        if (b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h + 6 && b.y + b.h > o.y) b.y = o.y + o.h + 6;
+      }
+      b.el.style.transform = `translate(${b.x}px, ${b.y}px)`;
+      b.el.style.setProperty('--dy', `${b.ay - b.y}px`);
+    });
+  }
+
+  // ---------- motion: every joint is a damped spring chasing a target angle ----------
+  const spring = x => ({ x, v: 0, g: x });
+  const J = { yaw: spring(0), a1: spring(0), t2: spring(0), t3: spring(0) };
+  const E = spring(0), N = spring(1); // exploded amount, evening amount
+  function stepSpring(s, dt, k, c) {
+    const n = 4, h = dt / n;
+    for (let i = 0; i < n; i++) { s.v += (k * (s.g - s.x) - c * s.v) * h; s.x += s.v * h; }
+    return Math.abs(s.v) > 1e-4 || Math.abs(s.g - s.x) > 1e-4;
+  }
+  const pose = { x: HEAD_X, y: headY(DEFAULT.arm), yaw: 0 };
+  // two-bone IK in the arm's plane; angles measured from +y, positive toward -x (three.js rotation.z)
+  function solve() {
+    let px = pose.x, py = pose.y, D = Math.hypot(px, py);
+    const maxD = L1 + L2 - 0.03, minD = 1.0; // minD stops the arm folding back over itself
+    if (D > maxD) { px *= maxD / D; py *= maxD / D; D = maxD; }
+    if (D < minD) { px *= minD / D; py *= minD / D; D = minD; }
+    const a1 = Math.atan2(-px, py) + Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+    const ex = -Math.sin(a1) * L1, ey = Math.cos(a1) * L1;
+    const a2 = Math.atan2(-(px - ex), py - ey);
+    // the shade aims at the desk a little ahead of itself, the way you would set it by hand
+    const tx = px + 0.45, ty = -(0.09 + SHOULDER_Y);
+    const aS = Math.atan2(tx - px, py - ty);
+    J.a1.g = a1; J.t2.g = a2 - a1; J.t3.g = aS - a2; J.yaw.g = pose.yaw;
+  }
+
+  // ---------- grab the shade to pose the lamp ----------
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(), hitP = V(), grabOff = V();
+  const grabbable = [shadeOut, shadeIn, shadeRim, bulb];
+  let dragging = false;
+  function aim(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+  }
+  const overShade = e => { aim(e); return ray.intersectObjects(grabbable, false).length > 0; };
+  onShade = e => {
+    if (E.g || !overShade(e)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    dragging = true; intro = null; fly = null; controls.autoRotate = false;
+    const w = wrist.getWorldPosition(V());
+    plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(V()).negate(), w);
+    if (ray.ray.intersectPlane(plane, hitP)) grabOff.copy(w).sub(hitP); else grabOff.set(0, 0, 0);
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    canvas.style.cursor = 'grabbing';
+    $('hint').classList.add('done');
+  };
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) { if (e.pointerType === 'mouse') canvas.style.cursor = !E.g && overShade(e) ? 'grab' : ''; return; }
+    aim(e);
+    if (!ray.ray.intersectPlane(plane, hitP)) return;
+    const lp = lamp.worldToLocal(hitP.add(grabOff));
+    const dx = lp.x - turret.position.x, dz = lp.z - turret.position.z;
+    pose.yaw = clamp(Math.atan2(-dz, dx), -0.75, 0.3);
+    pose.x = clamp(Math.hypot(dx, dz), 0.55, 1.8); // the head stays in front of the base
+    pose.y = clamp(lp.y - 0.09 - SHOULDER_Y, 0.05, 1.8);
+    solve();
+    api.onArm?.(clamp(Math.round(30 + (pose.y - 0.95) / 0.025), 30, 50));
+  });
+  const endDrag = () => { if (dragging) { dragging = false; canvas.style.cursor = ''; } };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // ---------- room light and exploded view ----------
+  for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => {
+    N.g = b.dataset.mode === 'evening' ? 1 : 0;
+    for (const o of document.querySelectorAll('[data-mode]')) o.setAttribute('aria-pressed', o === b);
+    stage.classList.toggle('night', N.g === 1);
+    if (reduced) N.x = N.g;
+  });
+  $('explode').addEventListener('click', () => {
+    const on = !E.g; E.g = on ? 1 : 0;
+    $('explode').setAttribute('aria-pressed', on);
+    $('explode').textContent = on ? 'Put it back together' : 'How it’s built';
+    fly = on ? CAMS.explode : CAMS.three; intro = null; controls.autoRotate = false;
+    if (reduced) { E.x = E.g; camera.position.copy(fly.pos); controls.target.copy(fly.target); fly = null; }
+  });
+
   // animated values: `cur` eases toward `goal` every frame
-  const cur = { color: new THREE.Color(), metal: 0, rough: 0.6, arm: 1, level: 0, light: new THREE.Color(), pop: 1 };
+  const cur = { color: new THREE.Color(), metal: 0, rough: 0.6, level: 0, light: new THREE.Color(), pop: 1 };
   const goal = { ...cur, color: new THREE.Color(), light: new THREE.Color() };
   let last = {}, snap = true;
 
   function set(s, instant) {
     const f = FINISHES[s.finish];
     goal.color.set(f.c); goal.metal = f.metal; goal.rough = f.rough;
-    goal.arm = armLen(s.arm); goal.level = s.on ? 1 : 0; goal.light.set(KELVIN[s.k].c);
+    goal.level = s.on ? 1 : 0; goal.light.set(KELVIN[s.k].c);
+    if (s.arm !== last.arm && !dragging) pose.y = headY(s.arm);
+    solve();
     if (s.shade !== last.shade) {
-      shadeOut.geometry = shadeIn.geometry = SHADES[s.shade]; cur.pop = 0.82;
-      const [rr, ry] = RIM[s.shade]; shadeRim.scale.set(rr, rr, rr); shadeRim.position.y = ry;
+      shadeOut.geometry = shadeIn.geometry = SHADES[s.shade];
+      const [rr, ry] = RIM[s.shade]; shadeRim.scale.setScalar(rr); shadeRim.position.y = ry;
+      beam.scale.set(BEAM_R[s.shade], 1, BEAM_R[s.shade]);
+      if (last.shade) { cur.pop = 0.82; J.t3.v += 3.2; }
     }
     if (s.base !== last.base) {
       base.geometry = BASES[s.base];
       sw.position.set(s.base === 'round' ? 0.2 : 0.24, 0.105, 0.22);
+      if (last.base) J.a1.v -= 0.9;
     }
+    if (last.on === false && s.on) J.t3.v += 1.4; // a small nod when it switches on
+    if (last.finish && s.finish !== last.finish) J.t2.v += 0.6;
     last = s; snap = instant;
+    if (instant) for (const j of Object.values(J)) { j.x = j.g; j.v = 0; }
   }
 
   function step(dt) {
@@ -661,37 +916,76 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     snap = false;
     let moving = false;
     const ease = (a, b) => { const d = b - a; if (Math.abs(d) > 1e-3) moving = true; return a + d * k; };
-    cur.metal = ease(cur.metal, goal.metal); cur.rough = ease(cur.rough, goal.rough);
-    cur.arm = ease(cur.arm, goal.arm); cur.level = ease(cur.level, goal.level); cur.pop = ease(cur.pop, 1);
+    cur.metal = ease(cur.metal, goal.metal); cur.rough = ease(cur.rough, goal.rough); cur.pop = ease(cur.pop, 1);
     for (const c of ['color', 'light']) for (const ch of ['r', 'g', 'b']) cur[c][ch] = ease(cur[c][ch], goal[c][ch]);
+    // the intro keeps the lamp dark, then flickers it on
+    let lg = goal.level, flick = false;
+    if (intro) {
+      const t = intro.t;
+      if (t < 1.0) { lg = 0; flick = true; }
+      else if (t < 1.49) { lg *= [1, 0, 1, 0.15, 1, 0, 1][Math.floor((t - 1.0) / 0.07)] ?? 1; flick = true; }
+    }
+    cur.level = flick ? lg : ease(cur.level, lg);
+
+    const kArm = dragging ? 170 : 55, cArm = dragging ? 17 : 6.5; // loose enough to overshoot and settle
+    for (const j of Object.values(J)) moving = stepSpring(j, dt, kArm, cArm) || moving;
+    moving = stepSpring(E, dt, 30, 11) || moving;
+    moving = stepSpring(N, dt, 10, 6.3) || moving;
 
     finishMat.color.copy(cur.color); finishMat.metalness = cur.metal; finishMat.roughness = cur.rough;
-    layoutArm(cur.arm);
+    turret.rotation.y = J.yaw.x; shoulder.rotation.z = J.a1.x; elbow.rotation.z = J.t2.x; wrist.rotation.z = J.t3.x;
     shadeBody.scale.setScalar(cur.pop);
-    const L = cur.level;
+
+    const e = clamp(E.x, 0, 1.2);
+    baseShell.position.y = 0.16 * e;
+    turret.position.y = 0.09 + 0.44 * e;
+    elbow.position.y = L1 + 0.18 * e;
+    wrist.position.y = L2 + 0.16 * e;
+    head.position.y = -0.14 * e;
+    socket.position.y = -0.05 - 0.12 * e;
+    bulb.position.y = BULB_Y - 0.32 * e;
+    for (const c of caps) c.cap.position.z = c.sgn * (c.z0 + 0.07 * e);
+    placeSprings();
+
+    const L = cur.level, n = clamp(N.x, 0, 1);
     for (const l of [spot, glow]) l.color.copy(cur.light);
     innerMat.emissive.copy(cur.light); bulbMat.emissive.copy(cur.light);
-    spot.intensity = 9 * L; glow.intensity = 0.9 * L;
+    spot.intensity = 9 * L * (1 + 0.9 * n); glow.intensity = 0.9 * L * (1 + 0.5 * n);
     innerMat.emissiveIntensity = 0.55 * L; bulbMat.emissiveIntensity = 3 * L;
-    hemi.intensity = 0.9 - 0.6 * L; key.intensity = 1.4 - 0.95 * L; rim.intensity = 1.1 - 0.5 * L;
-    scene.environmentIntensity = 0.35 - 0.15 * L;
+    hemi.intensity = (0.9 - 0.6 * L) * (1 - 0.9 * n);
+    key.intensity = (1.4 - 0.95 * L) * (1 - 0.97 * n);
+    rim.intensity = (1.1 - 0.5 * L) * (1 - 0.85 * n);
+    scene.environmentIntensity = (0.35 - 0.15 * L) * (1 - 0.8 * n);
+    scene.background.copy(DAY_BG).lerp(NIGHT_BG, n);
+    beamMat.uniforms.uColor.value.copy(cur.light);
+    beamMat.uniforms.uI.value = 0.55 * L * n * (1 - clamp(e * 3, 0, 1));
+    bloom.strength = 0.3 + 0.4 * n;
     return moving;
   }
 
   function resize() {
-    renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-    camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix();
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); composer.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
     dirty = true;
   }
-  let dirty = true, prev = performance.now();
+  let dirty = true, prev = performance.now(), clock = 0;
   new ResizeObserver(resize).observe(stage);
 
-  // render on demand: only when something eased, the camera moved, or the canvas resized
+  // render on demand: only while something moves, the camera moves, or dust is drifting in the beam
   (function tick(now) {
     requestAnimationFrame(tick);
-    const dt = Math.min((now - prev) / 1000, 0.1); prev = now;
+    const dt = Math.min((now - prev) / 1000, 0.05); prev = now; clock += dt;
+    if (intro) {
+      intro.t += dt;
+      const k = easeInOut(clamp((intro.t - 0.4) / 2.8, 0, 1));
+      camera.position.lerpVectors(INTRO_FROM.pos, CAMS.three.pos, k);
+      controls.target.lerpVectors(INTRO_FROM.target, CAMS.three.target, k);
+      if (intro.t > 3.3) { intro = null; controls.autoRotate = !reduced; }
+      dirty = true;
+    }
     if (fly) {
-      const k = 1 - Math.exp(-dt * 6);
+      const k = 1 - Math.exp(-dt * 5);
       camera.position.lerp(fly.pos, k); controls.target.lerp(fly.target, k);
       if (camera.position.distanceTo(fly.pos) < 0.005) fly = null;
       dirty = true;
@@ -699,18 +993,24 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     // gentle sway instead of a full turn: the room has a wall behind the lamp
     if (controls.autoRotate && Math.abs(controls.getAzimuthalAngle()) > 0.55)
       controls.autoRotateSpeed = -Math.sign(controls.getAzimuthalAngle()) * 0.5;
-    if (step(dt) | controls.update(dt) || dirty) { renderer.render(scene, camera); dirty = false; }
+    let moving = step(dt);
+    moving = dust(clock) || moving;
+    if (controls.update(dt) || moving || dirty) { placeTags(); composer.render(); dirty = false; }
   })(prev);
 
-  return {
+  const api = {
     set,
-    png() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    onArm: null,
+    png() { composer.render(); return canvas.toDataURL('image/png'); },
   };
+  return api;
 }
 
 // ---------- SVG fallback: same panel, flat drawing ----------
 function makeSVG() {
   document.querySelector('.cams').hidden = true;
+  document.querySelector('.modes').hidden = true; $('explode').hidden = true;
+  stage.classList.remove('night');
   $('hint').classList.add('show');
   $('hint').textContent = '3D view needs WebGL. Showing a drawing instead.';
   stage.insertAdjacentHTML('afterbegin', `
