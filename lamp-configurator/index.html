@@ -12,8 +12,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desk lamp configurator</title>
-<link rel="icon" href="data:,">
+<title>No. 3 Task Lamp · Kosha Lighting, Jaipur</title>
+<meta name="description" content="Configure the Kosha No. 3 task lamp: shade, finish, base, arm height and bulb warmth, rendered live.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2324252A'/><path d='M9 22h14M16 22V12m-6 0h12l-3-5h-6z' stroke='%23EAE7E2' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -39,15 +40,26 @@ body { background: var(--page); color: var(--ink); font: 400 16px/1.5 var(--sans
 .rail { overflow-y: auto; padding: 40px 48px 32px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.maker { font: 500 13px/1 var(--mono); color: var(--muted); margin: 0 0 20px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin: 0 0 36px; }
+.brand { font: 600 19px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: var(--ink); }
+.brand small { display: block; margin-top: 6px; font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: none; color: var(--muted); }
+.bagbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none;
+  font: 400 13px/1 var(--mono); color: var(--ink); cursor: pointer; }
+.bagbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.bagbtn b { min-width: 20px; height: 20px; border-radius: 10px; background: var(--ink); color: var(--page); display: inline-grid;
+  place-items: center; font: 500 11px/1 var(--mono); padding: 0 6px; transition: transform .25s; }
+.bagbtn b.bump { transform: scale(1.3); }
+.maker { font: 500 12px/1 var(--mono); color: var(--muted); margin: 0 0 12px; letter-spacing: 0.04em; }
+.lede { margin: 12px 0 0; color: var(--muted); font-size: 15px; max-width: 40ch; }
 h1 { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
-.summary { margin: 12px 0 28px; color: var(--muted); font-size: 15px; min-height: 1.5em; }
+.summary { margin: 18px 0 20px; color: var(--muted); font-size: 15px; min-height: 1.5em; }
 
 .row { display: grid; grid-template-columns: 84px 1fr auto; gap: 8px 16px; align-items: center;
   padding: 14px 0; border-top: 1px solid var(--rule); }
 .row:last-of-type { border-bottom: 1px solid var(--rule); }
 .label { font: 400 13px/1.3 var(--mono); color: var(--muted); }
-.price { font: 400 13px/1 var(--mono); color: var(--muted); justify-self: end; }
+.price { font: 400 13px/1 var(--mono); color: var(--ink); justify-self: end; white-space: nowrap; }
+.price.inc { color: var(--muted); }
 .opts { display: flex; flex-wrap: wrap; gap: 4px; }
 .sub { grid-area: s; margin: -4px 0 0; font-size: 14px; color: var(--muted); }
 .row { grid-template-areas: "l c p" ". s s"; }
@@ -81,16 +93,40 @@ output { font: 400 14px/1 var(--mono); }
 .switch[aria-checked=true] .track { background: var(--accent); }
 .switch[aria-checked=true] .track::after { transform: translateX(20px); }
 
-.total { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 0 16px; }
-.total strong { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; margin: 24px 0 0; padding: 0; }
+.specs div { margin: 0; }
+.specs dt { font: 400 11px/1.2 var(--mono); color: var(--muted); letter-spacing: 0.04em; }
+.specs dd { margin: 6px 0 0; font: 500 15px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 4px; padding-top: 20px; border-top: 1px solid var(--ink); }
+.ship { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.ship i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+.total strong { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.btn.primary.big { min-height: 52px; font-size: 16px; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+.links { display: flex; gap: 20px; }
+.lnk { min-height: 44px; padding: 0; border: 0; background: none; font: 400 13px/1 var(--mono); color: var(--muted);
+  cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rule); }
+.lnk:hover { color: var(--ink); text-decoration-color: var(--ink); }
+details { border-top: 1px solid var(--rule); }
+details:last-of-type { border-bottom: 1px solid var(--rule); }
+.info { margin-top: 28px; }
+summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 48px; cursor: pointer; font-size: 15px; font-weight: 500; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 400 18px/1 var(--mono); color: var(--muted); transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { margin: 0 0 16px; font-size: 14px; color: var(--muted); max-width: 52ch; }
+.toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; background: var(--ink); color: var(--page); border-radius: 6px;
+  padding: 14px 18px; font-size: 14px; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.show { opacity: 1; transform: none; }
+.toast b { display: block; font-weight: 600; margin-bottom: 2px; }
 .btn { min-height: 44px; padding: 0 18px; border-radius: 4px; font: 500 15px/1 var(--sans); cursor: pointer;
   border: 1px solid var(--ink); background: transparent; color: var(--ink); }
 .btn.primary { background: var(--ink); color: var(--page); }
-#copy { min-width: 8.5em; } /* label swaps to "Link copied" without the row jumping */
+#copy { min-width: 9.5em; text-align: left; } /* label swaps to "Link copied" without the row jumping */
 .btn:hover { background: rgba(36,37,42,.08); }
 .btn.primary:hover { background: #3A3B41; }
-.note { margin-top: auto; padding-top: 32px; font-size: 13px; color: var(--muted); }
+.note { margin-top: auto; padding-top: 28px; font-size: 12px; color: var(--muted); }
 
 .cams { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 2px; background: rgba(234,231,226,.92);
   border-radius: 4px; padding: 2px; }
@@ -101,6 +137,9 @@ output { font: 400 14px/1 var(--mono); }
   .app { grid-template-columns: 1fr; grid-template-rows: 55dvh 1fr; }
   .rail { border-left: 0; border-top: 1px solid var(--rule); padding: 24px 16px 24px; }
   h1 { font-size: 26px; max-width: none; }
+  .top { margin-bottom: 20px; }
+  .specs { grid-template-columns: repeat(3, 1fr); }
+  .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; }
   .maker { margin-bottom: 12px; }
   .summary { margin-bottom: 16px; }
   .row { grid-template-columns: 1fr auto; grid-template-areas: "l p" "c c" "s s"; gap: 4px 12px; padding: 12px 0; }
@@ -112,7 +151,7 @@ output { font: 400 14px/1 var(--mono); }
 .cams[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .hint.show { display: block; top: 16px; left: 16px; right: auto; bottom: auto; }
-.hint { position: absolute; right: 16px; bottom: 28px; margin: 0; font: 400 12px/1 var(--mono); color: #4A463F; }
+.hint { position: absolute; right: 16px; top: 16px; margin: 0; font: 400 12px/1 var(--mono); color: #4A463F; }
 </style>
 </head>
 <body>
@@ -128,8 +167,13 @@ output { font: 400 14px/1 var(--mono); }
   </main>
 
   <aside class="rail">
-    <p class="maker">TODO Lighting Co.</p>
-    <h1>Desk lamp, model TODO</h1>
+    <header class="top">
+      <a class="brand" href="#" aria-label="Kosha Lighting">Kosha<small>Lighting works · Jaipur</small></a>
+      <button type="button" class="bagbtn" id="bag" aria-label="Bag, 0 items"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h12l-1 10H5zM7 7V5a3 3 0 0 1 6 0v2"/></svg><b id="bag-n">0</b></button>
+    </header>
+    <p class="maker">Task lamps · No. 3</p>
+    <h1>No. 3 Task Lamp</h1>
+    <p class="lede">A spring-balanced desk lamp, spun, bent and finished by hand in our Jaipur workshop. Built to be repaired, not replaced.</p>
     <p class="summary" id="summary" aria-live="polite"></p>
 
     <form id="cfg">
@@ -140,13 +184,13 @@ output { font: 400 14px/1 var(--mono); }
           <label class="opt"><input type="radio" name="shade" value="dome"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 16a8 9 0 0 1 16 0z"/></svg>Dome</label>
           <label class="opt"><input type="radio" name="shade" value="drum"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 5h10v12H6z"/></svg>Drum</label>
         </div>
-        <span class="price">+₹TODO</span>
+        <span class="price" id="p-shade"></span>
       </div>
 
       <div class="row" role="radiogroup" aria-labelledby="l-finish">
         <span class="label" id="l-finish">Finish</span>
         <div class="opts" id="finishes"></div>
-        <span class="price">+₹TODO</span>
+        <span class="price" id="p-finish"></span>
         <p class="sub" id="finish-name"></p>
       </div>
 
@@ -156,7 +200,7 @@ output { font: 400 14px/1 var(--mono); }
           <label class="opt"><input type="radio" name="base" value="round"><svg viewBox="0 0 22 22" aria-hidden="true"><ellipse cx="11" cy="13" rx="8" ry="3.5"/></svg>Round</label>
           <label class="opt"><input type="radio" name="base" value="square"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 13l6-4h8l-6 4z"/></svg>Square</label>
         </div>
-        <span class="price">+₹TODO</span>
+        <span class="price" id="p-base"></span>
       </div>
 
       <div class="row">
@@ -172,7 +216,7 @@ output { font: 400 14px/1 var(--mono); }
           <label class="opt mono"><input type="radio" name="k" value="3500">3500K</label>
           <label class="opt mono"><input type="radio" name="k" value="4000">4000K</label>
         </div>
-        <span class="price">+₹TODO</span>
+        <span class="price" id="p-k"></span>
         <p class="sub" id="k-name"></p>
       </div>
 
@@ -184,13 +228,42 @@ output { font: 400 14px/1 var(--mono); }
       </div>
     </form>
 
-    <div class="total"><span class="label">Total</span><strong>₹TODO</strong></div>
+    <dl class="specs" aria-label="Specification for this configuration">
+      <div><dt>Height</dt><dd id="s-h"></dd></div>
+      <div><dt>Reach</dt><dd id="s-r"></dd></div>
+      <div><dt>Shade</dt><dd id="s-d"></dd></div>
+      <div><dt>Footprint</dt><dd id="s-f"></dd></div>
+      <div><dt>Weight</dt><dd id="s-w"></dd></div>
+      <div><dt>Light</dt><dd>806 lm · CRI 95</dd></div>
+    </dl>
+
+    <div class="total"><span class="label">Total, incl. GST</span><strong id="total"></strong></div>
+    <p class="ship"><i></i><span id="ship"></span></p>
     <div class="actions">
-      <button type="button" class="btn primary" id="copy">Copy link</button>
-      <button type="button" class="btn" id="png">Download PNG</button>
+      <button type="button" class="btn primary big" id="add"><span>Add to bag</span><span id="add-p"></span></button>
+      <div class="links">
+        <button type="button" class="lnk" id="copy">Share this lamp</button>
+        <button type="button" class="lnk" id="png">Save image</button>
+      </div>
       <span class="sr" id="copy-status" aria-live="polite"></span>
     </div>
-    <p class="note">Brand, model and every price are placeholders. The lamp is drawn in code; no photos or models are loaded.</p>
+
+    <div class="info">
+      <details>
+        <summary>Materials and build</summary>
+        <p>Spun steel shade and base, cold-rolled steel arms, solid brass hinge caps with a friction joint you can re-tension with a coin. Powder coat is baked on at 200°C; brass is left unlacquered and will darken over time.</p>
+      </details>
+      <details>
+        <summary>Bulb and electrics</summary>
+        <p>Ships with a dimmable 8 W E27 LED (806 lm, CRI 95) in the warmth you pick. 1.8 m cotton-braided cord, with the switch on the base, not on the cord. Any standard E27 bulb up to 40 W fits.</p>
+      </details>
+      <details>
+        <summary>Delivery, returns, warranty</summary>
+        <p>Each lamp is made to order. Free delivery anywhere in India; 14-day returns on undamaged lamps. Five-year warranty on the arm and joints, and spare parts for as long as we make the No. 3.</p>
+      </details>
+    </div>
+    <p class="note">Kosha is a fictional brand; this page is a configurator demo. The lamp and the scene are drawn in code, with no photos or 3D models loaded.</p>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </aside>
 </div>
 
@@ -211,6 +284,30 @@ const KELVIN = {
 const SHADE_NAMES = { cone: 'Cone', dome: 'Dome', drum: 'Drum' };
 const BASE_NAMES = { round: 'Round base', square: 'Square base' };
 const DEFAULT = { shade: 'dome', finish: 'sage', base: 'round', arm: 40, k: '2700', on: true };
+
+// prices in rupees, GST included; the base lamp is a cone shade, matte finish, round base
+const BASE_PRICE = 8900;
+const PRICE = {
+  shade: { cone: 0, dome: 600, drum: 900 },
+  finish: { bone: 0, sage: 0, graphite: 400, oxblood: 900, brass: 2800 },
+  base: { round: 0, square: 700 },
+  k: { 2700: 0, 3500: 0, 4000: 0 },
+};
+const LEAD_DAYS = { bone: 8, sage: 8, graphite: 8, oxblood: 11, brass: 15 }; // brass is hand-brushed
+const SHADE_D = { cone: 26, dome: 24, drum: 16 };                       // cm
+const FOOT = { round: 'Ø 22 cm', square: '26 × 22 cm' };
+const KG = { base: { round: 2.6, square: 3.1 }, shade: { cone: 0.5, dome: 0.6, drum: 0.45 } };
+const armLen = cm => 0.8 + (cm - 30) * 0.03;  // scene units; 1 unit ≈ 36 cm
+const UNIT_CM = 36;
+const inr = n => '₹' + n.toLocaleString('en-IN');
+const priceOf = s => BASE_PRICE + PRICE.shade[s.shade] + PRICE.finish[s.finish] + PRICE.base[s.base] + PRICE.k[s.k];
+function specsOf(s) {
+  const a = armLen(s.arm);
+  const h = (0.09 + a * Math.cos(0.17) * 0.99 + 0.95 * Math.sin(0.3) + 0.06) * UNIT_CM;
+  const r = (0.95 * Math.cos(0.3) - 0.12 * a + 0.12 + 0.2) * UNIT_CM;
+  const kg = KG.base[s.base] + KG.shade[s.shade] + 0.9 + (s.finish === 'brass' ? 0.3 : 0);
+  return { h: Math.round(h), r: Math.round(r), d: SHADE_D[s.shade], f: FOOT[s.base], kg: kg.toFixed(1) };
+}
 const has = Object.hasOwn;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -245,6 +342,30 @@ function syncUI() {
   $('power-text').textContent = state.on ? 'On' : 'Off';
   $('summary').textContent = [SHADE_NAMES[state.shade], f.name, BASE_NAMES[state.base], state.k + 'K', state.on ? 'on' : 'off'].join(' · ');
   document.documentElement.style.setProperty('--accent', f.ui);
+  for (const k of ['shade', 'finish', 'base', 'k']) {
+    const v = PRICE[k][state[k]], el = $('p-' + k);
+    el.textContent = v ? '+' + inr(v) : (k === 'k' ? 'Included' : '—');
+    el.classList.toggle('inc', !v);
+  }
+  const sp = specsOf(state);
+  $('s-h').textContent = sp.h + ' cm'; $('s-r').textContent = sp.r + ' cm';
+  $('s-d').textContent = 'Ø ' + sp.d + ' cm'; $('s-f').textContent = sp.f; $('s-w').textContent = sp.kg + ' kg';
+  countTo(priceOf(state));
+  const days = LEAD_DAYS[state.finish], when = new Date(Date.now() + (days + 3) * 864e5);
+  $('ship').textContent = `Made to order in ${days} days · arrives by ${when.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+}
+// total counts up/down to the new price instead of jumping
+let shown = null, countRaf;
+function countTo(target) {
+  const set = n => { $('total').textContent = inr(n); $('add-p').textContent = inr(n); };
+  if (shown === null || reduced) { shown = target; return set(target); }
+  cancelAnimationFrame(countRaf);
+  const from = shown, t0 = performance.now();
+  (function f(now) {
+    const t = Math.min((now - t0) / 450, 1), e = 1 - Math.pow(1 - t, 3);
+    shown = Math.round(from + (target - from) * e); set(shown);
+    if (t < 1) countRaf = requestAnimationFrame(f);
+  })(t0);
 }
 function commit(instant) {
   if (location.hash !== toHash(state)) history.replaceState(null, '', toHash(state));
@@ -264,8 +385,36 @@ $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(location.href); btn.textContent = 'Link copied'; }
   catch { btn.textContent = 'Copy failed'; }
   $('copy-status').textContent = btn.textContent;
-  setTimeout(() => { btn.textContent = 'Copy link'; }, 2200);
+  setTimeout(() => { btn.textContent = 'Share this lamp'; }, 2200);
 });
+
+// bag: kept in this browser only; there is no checkout behind it
+const BAG_KEY = 'kosha-bag';
+const readBag = () => { try { return JSON.parse(localStorage.getItem(BAG_KEY)) || []; } catch { return []; } };
+function showBag(bump) {
+  const n = readBag().length, b = $('bag-n');
+  b.textContent = n; $('bag').setAttribute('aria-label', `Bag, ${n} item${n === 1 ? '' : 's'}`);
+  if (bump) { b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 250); }
+}
+let toastT;
+function toast(title, body) {
+  const t = $('toast');
+  t.innerHTML = `<b>${title}</b>${body}`; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
+}
+$('add').addEventListener('click', () => {
+  const bag = readBag(); bag.push({ ...state, price: priceOf(state) });
+  try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch {}
+  showBag(true);
+  toast('Added to your bag', `No. 3 · ${$('summary').textContent.replace(/ · (on|off)$/, '')} · ${inr(priceOf(state))}`);
+});
+$('bag').addEventListener('click', () => {
+  const bag = readBag();
+  if (!bag.length) return toast('Your bag is empty', 'Configure a lamp and add it to see it here.');
+  const sum = bag.reduce((a, b) => a + b.price, 0);
+  toast(`${bag.length} lamp${bag.length > 1 ? 's' : ''} · ${inr(sum)}`, 'This is a demo store, so checkout is switched off.');
+});
+showBag();
 $('png').addEventListener('click', async () => {
   const a = document.createElement('a');
   a.href = await view.png();
@@ -357,6 +506,31 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   wall.position.set(0, 4, -1.3); wall.receiveShadow = true;
   scene.add(wall);
 
+  const solid = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+  // props for scale: an A5 notebook with a pencil, and a mug
+  const props = new THREE.Group(); scene.add(props);
+  const nb = new THREE.Group(); nb.position.set(0.55, 0, -0.42); nb.rotation.y = -0.22; props.add(nb);
+  const cover = solid(new THREE.Mesh(new RoundedBoxGeometry(0.6, 0.03, 0.42, 2, 0.01),
+    new THREE.MeshStandardMaterial({ color: '#2F3B36', roughness: 0.85 })));
+  cover.position.y = 0.015; nb.add(cover);
+  const pages = solid(new THREE.Mesh(new THREE.BoxGeometry(0.585, 0.022, 0.405),
+    new THREE.MeshStandardMaterial({ color: '#EFE9DD', roughness: 0.9 })));
+  pages.position.set(0.004, 0.018, 0); nb.add(pages);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.034, 0.425), new THREE.MeshStandardMaterial({ color: '#B0552E', roughness: 0.7 }));
+  band.position.set(0.22, 0.016, 0); nb.add(band);
+  const pencil = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.46, 6),
+    new THREE.MeshStandardMaterial({ color: '#D9A33C', roughness: 0.55 })));
+  pencil.rotation.set(0, 0.5, Math.PI / 2); pencil.position.set(0.02, 0.043, 0.1); nb.add(pencil);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.04, 6), new THREE.MeshStandardMaterial({ color: '#E7CFA6', roughness: 0.8 }));
+  tip.position.y = 0.25; pencil.add(tip);
+  const mugMat = new THREE.MeshStandardMaterial({ color: '#E6E0D6', roughness: 0.35 });
+  const mug = new THREE.Group(); mug.position.set(0.86, 0, -1.02); props.add(mug);
+  const mugBody = solid(new THREE.Mesh(new THREE.LatheGeometry(
+    [[0.0, 0.0], [0.1, 0.0], [0.105, 0.01], [0.11, 0.24], [0.098, 0.24], [0.094, 0.02], [0.0, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 48), mugMat));
+  mugBody.material.side = THREE.DoubleSide; mug.add(mugBody);
+  const handle = solid(new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 12, 32, Math.PI * 1.2), mugMat));
+  handle.position.set(-0.11, 0.13, 0); handle.rotation.z = Math.PI * 0.4; mug.add(handle);
+
   // room lights: dimmed when the lamp is on so its pool reads
   const hemi = new THREE.HemisphereLight('#FFF4E6', '#5A4A3A', 0.9);
   const key = new THREE.DirectionalLight('#FFF6EC', 1.4);
@@ -375,7 +549,9 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   const innerMat = new THREE.MeshStandardMaterial({ color: '#F4EFE6', roughness: 0.8, side: THREE.BackSide, emissive: '#FFB46B', emissiveIntensity: 0 });
   const bulbMat = new THREE.MeshStandardMaterial({ color: '#FFF8EE', emissive: '#FFB46B', emissiveIntensity: 0 });
 
-  const solid = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+  const brassMat = new THREE.MeshStandardMaterial({ color: '#D6B06C', metalness: 0.85, roughness: 0.28, envMapIntensity: 4 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#1E1E1F', metalness: 0.4, roughness: 0.5 });
+  const cordMat = new THREE.MeshStandardMaterial({ color: '#2B2724', roughness: 0.95 });
   const BASES = {
     round: new THREE.CylinderGeometry(0.4, 0.44, 0.09, 64),
     square: new RoundedBoxGeometry(0.74, 0.09, 0.62, 4, 0.04),
@@ -394,9 +570,30 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
   }
   const lower = rod(0.028), upper = rod(0.024);
-  const jointGeo = new THREE.SphereGeometry(0.055, 24, 16);
-  const elbow = solid(new THREE.Mesh(jointGeo, finishMat)); lamp.add(elbow);
-  const knuckle = solid(new THREE.Mesh(jointGeo, finishMat)); knuckle.scale.setScalar(0.8); lamp.add(knuckle);
+  // hinges: a barrel across the arm with brass tension caps on both ends
+  function hinge(r, len) {
+    const g = new THREE.Group();
+    const barrel = solid(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 32), finishMat));
+    barrel.rotation.x = Math.PI / 2; g.add(barrel);
+    for (const sgn of [-1, 1]) {
+      const cap = solid(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r * 0.78, 0.018, 32), brassMat));
+      cap.rotation.x = Math.PI / 2; cap.position.z = sgn * (len / 2 + 0.009); g.add(cap);
+    }
+    lamp.add(g); return g;
+  }
+  const footHinge = hinge(0.045, 0.1);
+  const elbow = hinge(0.05, 0.11);
+  const knuckle = hinge(0.04, 0.09);
+  // base: brass switch button and a short collar where the arm meets the base
+  const sw = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), brassMat));
+  lamp.add(sw);
+  const collar = solid(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 32), finishMat));
+  lamp.add(collar);
+  // cord: braided cable leaving the back of the base and running to the wall
+  const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    V(-0.2, 0.04, -0.12), V(-0.42, 0.014, -0.2), V(-0.62, 0.014, -0.38), V(-0.5, 0.014, -0.52), V(-0.28, 0.014, -0.56), V(-0.05, 0.014, -0.6),
+  ]), 80, 0.013, 10), cordMat);
+  cord.castShadow = true; lamp.add(cord);
 
   // shade profiles, listed opening-first so lathe normals face outward
   const lathe = pts => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 72);
@@ -410,6 +607,11 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   const shadeOut = solid(new THREE.Mesh(SHADES.dome, finishMat));
   const shadeIn = new THREE.Mesh(SHADES.dome, innerMat);
   shadeBody.add(shadeOut, shadeIn);
+  const RIM = { cone: [0.36, -0.40], dome: [0.345, -0.34], drum: [0.22, -0.38] };
+  const shadeRim = solid(new THREE.Mesh(new THREE.TorusGeometry(1, 0.008, 10, 96), finishMat));
+  shadeRim.rotation.x = Math.PI / 2; shadeBody.add(shadeRim);
+  const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.045, 0.09, 24), darkMat);
+  socket.position.y = -0.05; shade.add(socket);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.065, 24, 16), bulbMat);
   bulb.position.y = -0.13;
   shade.add(bulb);
@@ -429,6 +631,7 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     const knuckleP = elbowP.clone().add(V(Math.cos(0.3), Math.sin(0.3), 0.08).normalize().multiplyScalar(0.95));
     placeRod(lower, foot, elbowP); placeRod(upper, elbowP, knuckleP);
     elbow.position.copy(elbowP); knuckle.position.copy(knuckleP);
+    footHinge.position.copy(foot).add(V(0, 0.03, 0)); collar.position.set(foot.x, 0.1, foot.z);
     shade.position.copy(knuckleP).add(V(0.02, -0.04, 0));
     shade.rotation.set(-0.12, 0, 0.42);
   }
@@ -436,15 +639,20 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   // animated values: `cur` eases toward `goal` every frame
   const cur = { color: new THREE.Color(), metal: 0, rough: 0.6, arm: 1, level: 0, light: new THREE.Color(), pop: 1 };
   const goal = { ...cur, color: new THREE.Color(), light: new THREE.Color() };
-  const armLen = cm => 0.8 + (cm - 30) * 0.03;
   let last = {}, snap = true;
 
   function set(s, instant) {
     const f = FINISHES[s.finish];
     goal.color.set(f.c); goal.metal = f.metal; goal.rough = f.rough;
     goal.arm = armLen(s.arm); goal.level = s.on ? 1 : 0; goal.light.set(KELVIN[s.k].c);
-    if (s.shade !== last.shade) { shadeOut.geometry = shadeIn.geometry = SHADES[s.shade]; cur.pop = 0.82; }
-    if (s.base !== last.base) base.geometry = BASES[s.base];
+    if (s.shade !== last.shade) {
+      shadeOut.geometry = shadeIn.geometry = SHADES[s.shade]; cur.pop = 0.82;
+      const [rr, ry] = RIM[s.shade]; shadeRim.scale.set(rr, rr, rr); shadeRim.position.y = ry;
+    }
+    if (s.base !== last.base) {
+      base.geometry = BASES[s.base];
+      sw.position.set(s.base === 'round' ? 0.2 : 0.24, 0.105, 0.22);
+    }
     last = s; snap = instant;
   }
 
