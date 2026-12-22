@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deposit Shield — Property Condition Report</title>
+<style>
+/* ============ app chrome (screen) ============ */
+*{box-sizing:border-box;margin:0}
+:root{
+  --ink:#1c1c1c; --muted:#65625c; --bg:#f4f3ef; --line:#d8d5cd;
+  --navy:#1d3a5f; --navy-dark:#162d4a; --card:#fff; --warn-bg:#fbf3dc; --warn-line:#c9a53c;
+}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);padding-bottom:84px}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.wordmark{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.tag{font-size:12px;color:#b9c7da;margin-top:1px}
+.demo-btn{background:none;border:1px solid #5a7396;color:#c9d6e6;font-size:12px;padding:6px 10px;border-radius:4px;cursor:pointer}
+#banner{display:none;padding:10px 16px;font-size:13px;line-height:1.4;background:var(--warn-bg);border-bottom:1px solid var(--warn-line)}
+#banner.pass{background:#e4efe2;border-color:#5d8a55}
+#banner.fail{background:#f6e0dd;border-color:#a53c30}
+main{max-width:640px;margin:0 auto;padding:18px 16px 8px}
+h1{font-size:22px;margin-bottom:6px}
+.lede{font-size:14px;color:var(--muted);margin-bottom:18px}
+.screen{display:none}
+.screen.active{display:block}
+
+/* forms */
+label.f{display:block;margin-bottom:14px;font-size:13px;font-weight:600;color:#3a3833}
+label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:5px;padding:12px;font-size:16px;
+  font-family:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+label.f input:focus,label.f textarea:focus,label.f select:focus,.cap:focus,#new-room:focus{outline:2px solid var(--navy);outline-offset:-1px}
+.two-col{display:flex;gap:12px}
+.two-col label.f{flex:1}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;
+  background:var(--navy);color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:600;
+  cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:active{background:var(--navy-dark)}
+.btn.secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.block{display:flex;width:100%;margin-top:6px}
+
+/* rooms */
+.room{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.room-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px}
+.room-head h2{font-size:17px}
+.room-head span{font-size:13px;color:var(--muted);white-space:nowrap}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.thumb{position:relative}
+.thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border:1px solid var(--line);border-radius:4px;background:#eee}
+.thumb .del{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;
+  background:rgba(20,20,20,.65);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.thumb .cap{width:100%;margin-top:5px;padding:9px 8px;font-size:13px;font-family:inherit;
+  border:1px solid var(--line);border-radius:4px;background:#fff}
+.btn-add{width:100%;background:#fff;color:var(--navy);border:1.5px dashed var(--navy);font-weight:600}
+.add-room{display:flex;gap:10px;margin:4px 0 20px}
+.add-room input{flex:1;padding:12px;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:6px}
+.add-room .btn{min-width:76px}
+
+/* report screen chrome */
+.toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.warn{padding:10px 12px;font-size:13px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;margin-bottom:12px}
+
+/* bottom nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+nav a{flex:1;text-align:center;padding:11px 0 13px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;box-shadow:inset 0 3px 0 transparent}
+nav a .step{display:block;font-size:10px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#9a968e}
+nav a.active{color:var(--navy);box-shadow:inset 0 3px 0 var(--navy)}
+nav a.active .step{color:var(--navy)}
+
+/* ============ report document ============ */
+#report-doc{background:#fff;border:1px solid var(--line);padding:26px 22px;margin-top:14px;
+  font-family:Georgia,"Times New Roman",serif;color:#161616}
+#report-doc .kicker{text-transform:uppercase;letter-spacing:.22em;font-size:10px;color:#555;margin-bottom:8px}
+#report-doc h1{font-size:27px;font-weight:700;line-height:1.2;border-bottom:3px double #222;padding-bottom:12px;margin-bottom:20px}
+table.meta{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:14px}
+.meta th{text-align:left;width:40%;padding:7px 10px 7px 0;vertical-align:top;font-weight:700;border-bottom:1px solid #e4e1da}
+.meta td{padding:7px 0;vertical-align:top;border-bottom:1px solid #e4e1da}
+.cover-note{font-size:13.5px;line-height:1.55;color:#2c2c2c}
+.room-sec{margin-top:30px}
+.room-sec h2,.final h2{font-size:18px;border-bottom:1px solid #222;padding-bottom:6px;margin-bottom:14px}
+.room-sec h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rcount{font-size:12px;font-weight:400;font-style:italic;color:#555;white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.pgrid figure{break-inside:avoid;page-break-inside:avoid;margin:0}
+.pgrid img{width:100%;max-height:118mm;object-fit:contain;display:block;border:1px solid #777;background:#fff}
+.pgrid figcaption{font-size:12px;line-height:1.45;margin-top:6px}
+.pgrid .pts{display:block;color:#555;font-size:11px}
+.final{margin-top:34px}
+.final p{font-size:13.5px;line-height:1.6}
+.sigs{display:flex;gap:36px;margin:48px 0 32px}
+.sig{flex:1}
+.sig-line{border-bottom:1px solid #222;height:46px;margin-bottom:7px}
+.sig p{font-size:13px;line-height:1.4}
+.sig .role{color:#555;font-size:12px}
+.sig .sdate{margin-top:10px;color:#333}
+.howto{border:1.5px solid #222;padding:14px 16px;font-size:13px;line-height:1.55}
+.howto h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.howto ol{padding-left:18px}
+.howto li{margin-bottom:6px}
+
+/* ============ print: the report IS the PDF ============ */
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff;padding:0}
+  header,nav,#banner,.toolbar,.warn,.no-print{display:none!important}
+  main{max-width:none;margin:0;padding:0}
+  .screen{display:none!important}
+  #screen-report{display:block!important}
+  #report-doc{border:0;padding:0;margin:0}
+  .room-sec,.final{break-before:page;page-break-before:always;margin-top:0}
+  .pgrid figure{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="wordmark">Deposit Shield</div>
+    <div class="tag">Property condition documentation</div>
+  </div>
+  <button id="demo-btn" class="demo-btn" hidden>Load demo data</button>
+</header>
+<div id="banner"></div>
+
+<main>
+  <!-- 1. DETAILS -->
+  <section id="screen-details" class="screen">
+    <h1>Inspection details</h1>
+    <p class="lede">Document the property before you unpack — or before you hand back the keys. Everything stays on this phone; nothing is uploaded.</p>
+    <label class="f">Report type
+      <select data-field="reportType">
+        <option value="in">Move-in (baseline)</option>
+        <option value="out">Move-out (final)</option>
+      </select>
+    </label>
+    <label class="f">Property address
+      <textarea data-field="address" rows="2" autocomplete="street-address" placeholder="Flat 4B, Green Meadows, MG Road, Pune 411001"></textarea>
+    </label>
+    <label class="f">Your name (tenant)
+      <input data-field="tenant" autocomplete="name" placeholder="Full name">
+    </label>
+    <label class="f">Landlord name
+      <input data-field="landlord" placeholder="Full name">
+    </label>
+    <label class="f">Landlord email <span style="font-weight:400;color:var(--muted)">(optional)</span>
+      <input data-field="email" type="email" autocomplete="off" placeholder="name@example.com">
+    </label>
+    <label class="f"><span id="date-label">Move-in date</span>
+      <input data-field="moveIn" type="date">
+    </label>
+    <div class="two-col">
+      <label class="f">Monthly rent (₹) <span style="font-weight:400;color:var(--muted)">(optional)</span>
+        <input data-field="rent" inputmode="numeric" placeholder="25000">
+      </label>
+      <label class="f">Deposit (₹) <span style="font-weight:400;color:var(--muted)">(optional)</span>
+        <input data-field="deposit" inputmode="numeric" placeholder="100000">
+      </label>
+    </div>
+    <p class="hint" id="geo-status">Requesting location…</p>
+    <a class="btn block" href="#rooms">Continue to rooms</a>
+
+    <div class="room" style="margin-top:28px">
+      <div class="room-head"><h2>Backup &amp; reset</h2></div>
+      <p class="hint" style="margin:0 0 12px">Your report and photos live only on this device. Download a backup to keep a copy or move it to another phone.</p>
+      <button class="btn secondary block" type="button" id="backup-btn">Download backup</button>
+      <label class="btn secondary block">Restore backup
+        <input type="file" id="restore-input" accept=".json,application/json" hidden>
+      </label>
+      <button class="btn secondary block" type="button" id="startover-btn">Start a new inspection…</button>
+    </div>
+  </section>
+
+  <!-- 2. ROOMS -->
+  <section id="screen-rooms" class="screen">
+    <h1>Room-by-room photos</h1>
+    <p class="lede" id="progress"></p>
+    <div id="rooms-list"></div>
+    <div class="add-room">
+      <input id="new-room" placeholder="Add another room, e.g. Study" aria-label="New room name">
+      <button class="btn secondary" id="add-room-btn">Add</button>
+    </div>
+    <a class="btn block" href="#report">Generate report</a>
+  </section>
+
+  <!-- 3. REPORT -->
+  <section id="screen-report" class="screen">
+    <div class="toolbar no-print">
+      <button class="btn" id="print-btn">Print / Save as PDF</button>
+      <a class="btn secondary" id="mail-btn" href="#">Send to landlord</a>
+      <p class="hint" style="margin:0">Print &rarr; &ldquo;Save as PDF&rdquo;, then attach that PDF to the email. Send it today &mdash; the delivery receipt is your evidence.</p>
+    </div>
+    <div id="report-warn" class="warn no-print" hidden></div>
+    <div id="report-doc"></div>
+  </section>
+</main>
+
+<nav>
+  <a href="#details"><span class="step">Step 1</span>Details</a>
+  <a href="#rooms"><span class="step">Step 2</span>Rooms</a>
+  <a href="#report"><span class="step">Step 3</span>Report</a>
+</nav>
+
+<script>
+'use strict';
+/* ================= tiny IndexedDB promise wrapper ================= */
+// ponytail: single-store wrapper, no versioning/migrations; swap for idb-keyval if schema ever grows
+const idb = (() => {
+  let db = null;
+  const open = () => new Promise((res, rej) => {
+    const rq = indexedDB.open('deposit-shield', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('photos', { keyPath: 'id' });
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+  async function tx(mode, fn) {
+    db = db || await open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('photos', mode);
+      const rq = fn(t.objectStore('photos'));
+      t.oncomplete = () => res(rq && rq.result);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  }
+  return {
+    put:   rec => tx('readwrite', s => s.put(rec)),
+    del:   id  => tx('readwrite', s => s.delete(id)),
+    all:   ()  => tx('readonly',  s => s.getAll()),
+    clear: ()  => tx('readwrite', s => s.clear()),
+  };
+})();
+
+/* ================= state ================= */
+const PRESET_ROOMS = ['Living Room', 'Kitchen', 'Bedroom', 'Bathroom', 'Balcony'];
+const S = {
+  details: JSON.parse(localStorage.getItem('ds_details') || '{}'),
+  rooms:   JSON.parse(localStorage.getItem('ds_rooms') || 'null') || PRESET_ROOMS.slice(),
+  geo:     JSON.parse(localStorage.getItem('ds_geo') || 'null'),
+  photos:  [], // {id, room, caption, ts, blob} — blobs live in IndexedDB, this is the in-memory copy
+};
+S.details.reportType = S.details.reportType || 'in';
+const saveDetails = () => localStorage.setItem('ds_details', JSON.stringify(S.details));
+const saveRooms   = () => localStorage.setItem('ds_rooms', JSON.stringify(S.rooms));
+const saveGeo     = () => localStorage.setItem('ds_geo', JSON.stringify(S.geo));
+
+// ponytail: in-memory fallback when IndexedDB is unavailable (private mode etc.) — works, doesn't survive refresh
+let memStore = null;
+function goMem(msg) {
+  if (memStore) return;
+  memStore = new Map(S.photos.map(p => [p.id, p]));
+  banner(msg || 'Photo storage unavailable on this browser — photos will work but won’t survive a page refresh. Generate your report in this session.');
+}
+async function dbPut(rec)  { if (memStore) return memStore.set(rec.id, rec); try { await idb.put(rec); } catch (e) { goMem(); memStore.set(rec.id, rec); } }
+async function dbDel(id)   { if (memStore) return memStore.delete(id);       try { await idb.del(id); } catch (e) { goMem(); memStore.delete(id); } }
+async function dbClear()   { if (memStore) return memStore.clear();          try { await idb.clear(); } catch (e) { goMem(); memStore.clear(); } }
+
+const urls = {}; // photo id -> object URL cache
+const urlFor = p => urls[p.id] || (urls[p.id] = URL.createObjectURL(p.blob));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const $ = id => document.getElementById(id);
+
+function banner(msg, cls) {
+  const b = $('banner');
+  b.textContent = msg;
+  b.className = cls || '';
+  b.style.display = 'block';
+}
+
+/* ================= pure helpers (selftested) ================= */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtTs(ms) { // 7 Jul 2026, 2:34 pm (local time)
+  const d = new Date(ms);
+  let h = d.getHours();
+  const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
+  const m = ('0' + d.getMinutes()).slice(-2);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${h}:${m} ${ap}`;
+}
+function fmtDate(iso) { // '2026-07-07' -> '7 Jul 2026'
+  if (!iso) return '';
+  const [y, mo, d] = iso.split('-').map(Number);
+  if (!y || !mo || !d) return iso;
+  return `${d} ${MONTHS[mo - 1]} ${y}`;
+}
+function fmtMoney(v) {
+  const n = Number(String(v).replace(/[,\s₹]/g, ''));
+  return isNaN(n) || v === '' ? String(v) : '₹' + n.toLocaleString('en-IN');
+}
+function fmtGeo(g) {
+  if (!g) return 'Location not captured';
+  const ns = g.lat >= 0 ? 'N' : 'S', ew = g.lon >= 0 ? 'E' : 'W';
+  return `${Math.abs(g.lat).toFixed(5)}° ${ns}, ${Math.abs(g.lon).toFixed(5)}° ${ew} (±${g.acc} m accuracy)`;
+}
+
+// Pure: takes plain data (photo URLs pre-resolved), returns report HTML. All user text escaped here.
+function buildReportHtml(d) {
+  const dt = d.details;
+  const out = dt.reportType === 'out';
+  const stage = out ? 'move-out' : 'move-in';
+  const Stage = out ? 'Move-out' : 'Move-in';
+  const n = d.rooms.reduce((s, r) => s + r.photos.length, 0);
+  const meta = [
+    ['Property address', dt.address],
+    ['Tenant', dt.tenant],
+    ['Landlord', dt.landlord],
+    [`${Stage} date`, fmtDate(dt.moveIn)],
+    dt.rent ? ['Monthly rent', fmtMoney(dt.rent)] : null,
+    dt.deposit ? ['Security deposit', fmtMoney(dt.deposit)] : null,
+    ['Report generated', fmtTs(d.generatedAt)],
+    ['Location (GPS)', fmtGeo(d.geo)],
+    ['Photographs', String(n)],
+  ].filter(Boolean);
+  return `
+<section class="cover">
+  <p class="kicker">${Stage} documentation</p>
+  <h1>Property Condition Report</h1>
+  <table class="meta">${meta.map(([k, v]) =>
+    `<tr><th>${esc(k)}</th><td>${esc(v) || '—'}</td></tr>`).join('')}</table>
+  <p class="cover-note">This report records the condition of the above property as found by the tenant
+  at ${stage}. It contains ${n} timestamped photograph${n === 1 ? '' : 's'} across
+  ${d.rooms.length} room${d.rooms.length === 1 ? '' : 's'}, presented in the sections that follow.
+  ${out
+    ? 'It records the condition in which the property was returned, to be compared against the move-in baseline report for the settlement of the security deposit.'
+    : 'It is intended to serve as the agreed baseline for the settlement of the security deposit at the end of the tenancy.'}</p>
+</section>
+${d.rooms.map((r, i) => `
+<section class="room-sec">
+  <h2>${i + 1}. ${esc(r.name)}<span class="rcount">${r.photos.length} photograph${r.photos.length === 1 ? '' : 's'}</span></h2>
+  <div class="pgrid">${r.photos.map((p, j) => `
+    <figure>
+      <img src="${esc(p.url)}" alt="${esc(r.name)} photograph ${j + 1}">
+      <figcaption><strong>${i + 1}.${j + 1}</strong>&ensp;${p.caption ? esc(p.caption) : '<em>No caption</em>'}
+      <span class="pts">Taken ${fmtTs(p.ts)}</span></figcaption>
+    </figure>`).join('')}
+  </div>
+</section>`).join('')}
+<section class="final">
+  <h2>Declaration</h2>
+  <p>This report documents the condition of the property at ${esc(dt.address) || 'the address above'}
+  as photographed by the tenant at ${stage}${dt.moveIn ? ` on ${esc(fmtDate(dt.moveIn))}` : ''}.
+  The photographs are unaltered and carry their original capture timestamps.
+  ${out
+    ? 'Any deduction from the security deposit must be justified by damage beyond normal wear and tear, demonstrated against the move-in baseline report.'
+    : 'Any damage not recorded in this report and alleged at a later date should be presumed to have occurred after the date of this report, absent evidence to the contrary.'}
+  The burden of proving damage beyond normal wear and
+  tear, and of justifying any deduction from the security deposit, rests with the landlord.</p>
+  <div class="sigs">
+    <div class="sig"><div class="sig-line"></div>
+      <p>${esc(dt.tenant) || '—'}<br><span class="role">Tenant</span></p>
+      <p class="sdate">Date: ____________</p></div>
+    <div class="sig"><div class="sig-line"></div>
+      <p>${esc(dt.landlord) || '—'}<br><span class="role">Landlord</span></p>
+      <p class="sdate">Date: ____________</p></div>
+  </div>
+  <div class="howto">
+    <h3>How to use this report</h3>
+    <ol>
+      <li>Save it as a PDF (Print &rarr; &ldquo;Save as PDF&rdquo;).</li>
+      <li>Email it to your landlord <strong>today</strong>. The sent email and its delivery receipt are
+      your proof that the property&rsquo;s condition was documented and communicated on day one.</li>
+      ${out
+        ? '<li>Keep a copy. Compare it against your move-in baseline report before agreeing to any deduction from your deposit.</li>'
+        : '<li>Keep a copy. At move-out, repeat the same inspection and compare against this baseline before agreeing to any deduction from your deposit.</li>'}
+    </ol>
+  </div>
+</section>`;
+}
+
+function mailtoHref(dt) {
+  const out = dt.reportType === 'out';
+  const subj = `Property Condition Report — ${dt.address || 'rental property'}`;
+  const body = `Hi ${dt.landlord || ''},\n\n` +
+    `Please find attached the Property Condition Report for ${dt.address || 'the property'}, ` +
+    `documenting its condition at ${out ? 'move-out' : 'move-in'}${dt.moveIn ? ` on ${fmtDate(dt.moveIn)}` : ''}. ` +
+    `All photographs are timestamped.\n\n` +
+    (out
+      ? `Please refer to it, alongside the move-in report, when settling the security deposit.\n\n`
+      : `Please keep this for our records — I will do the same and refer to it when the deposit is settled at move-out.\n\n`) +
+    `Thanks,\n${dt.tenant || ''}`;
+  return `mailto:${encodeURIComponent(dt.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+/* ================= photo pipeline ================= */
+async function downscale(file) { // max 1600px long edge, JPEG q0.8
+  let img;
+  try {
+    img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch (e) { // ponytail: <img> fallback for browsers without createImageBitmap(file)
+    img = await new Promise((res, rej) => {
+      const u = URL.createObjectURL(file), i = new Image();
+      i.onload = () => { URL.revokeObjectURL(u); res(i); };
+      i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('image decode failed')); };
+      i.src = u;
+    });
+  }
+  const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
+  const k = Math.min(1, 1600 / Math.max(w0, h0));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w0 * k));
+  c.height = Math.max(1, Math.round(h0 * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  if (img.close) img.close();
+  return new Promise((res, rej) =>
+    c.toBlob(b => b ? res(b) : rej(new Error('jpeg encode failed')), 'image/jpeg', 0.8));
+}
+
+async function addFiles(input) {
+  const room = input.dataset.room;
+  const files = [...input.files];
+  input.value = '';
+  if (!files.length) return;
+  $('progress').textContent = `Processing ${files.length} photo${files.length === 1 ? '' : 's'}…`;
+  for (const f of files) {
+    try {
+      const blob = await downscale(f);
+      const p = { id: uid(), room, caption: '', ts: f.lastModified || Date.now(), blob };
+      await dbPut(p);
+      S.photos.push(p);
+    } catch (e) {
+      console.error('photo failed', f.name, e);
+      banner(`Could not process "${f.name}" — skipped.`);
+    }
+  }
+  renderRooms();
+}
+
+async function delPhoto(id) {
+  if (!confirm('Delete this photo?')) return;
+  await dbDel(id);
+  const i = S.photos.findIndex(p => p.id === id);
+  if (i > -1) S.photos.splice(i, 1);
+  if (urls[id]) { URL.revokeObjectURL(urls[id]); delete urls[id]; }
+  renderRooms();
+}
+
+/* ================= screens ================= */
+function fillDetailsForm() {
+  document.querySelectorAll('#screen-details [data-field]').forEach(el => {
+    el.value = S.details[el.dataset.field] || '';
+  });
+  syncDateLabel();
+  renderGeoStatus();
+}
+function syncDateLabel() {
+  $('date-label').textContent = S.details.reportType === 'out' ? 'Move-out date' : 'Move-in date';
+}
+function renderGeoStatus() {
+  $('geo-status').textContent = S.geo
+    ? `Location captured: ${fmtGeo(S.geo)}`
+    : (geoPending ? 'Requesting location… (you can keep filling the form)'
+                  : 'Location not captured — the report will say so. That’s fine; timestamps still stand.');
+}
+let geoPending = false;
+function captureGeo() { // once, non-blocking, graceful if denied
+  if (S.geo || !navigator.geolocation) { renderGeoStatus(); return; }
+  geoPending = true;
+  renderGeoStatus();
+  navigator.geolocation.getCurrentPosition(pos => {
+    S.geo = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) };
+    saveGeo();
+    geoPending = false; renderGeoStatus();
+  }, () => { geoPending = false; renderGeoStatus(); },
+  { timeout: 15000, maximumAge: 600000 });
+}
+
+function renderRooms() {
+  const total = S.photos.length;
+  const covered = S.rooms.filter(r => S.photos.some(p => p.room === r)).length;
+  $('progress').textContent =
+    `${total} photo${total === 1 ? '' : 's'} · ${covered} of ${S.rooms.length} rooms covered. ` +
+    `Aim for wide shots of every wall, plus close-ups of any existing damage.`;
+  $('rooms-list').innerHTML = S.rooms.map(room => {
+    const ph = S.photos.filter(p => p.room === room);
+    return `<div class="room">
+      <div class="room-head"><h2>${esc(room)}</h2>
+        <span>${ph.length ? ph.length + ' photo' + (ph.length === 1 ? '' : 's') : 'No photos yet'}</span></div>
+      ${ph.length ? `<div class="thumbs">${ph.map(p => `
+        <div class="thumb">
+          <img src="${urlFor(p)}" alt="${esc(room)} photo">
+          <button class="del" data-del="${p.id}" aria-label="Delete photo">&times;</button>
+          <input class="cap" data-cap="${p.id}" value="${esc(p.caption)}"
+            placeholder="Caption, e.g. crack left of window" aria-label="Photo caption">
+        </div>`).join('')}</div>` : ''}
+      <label class="btn btn-add">+ Add photos
+        <input type="file" accept="image/*" capture="environment" multiple hidden data-room="${esc(room)}">
+      </label>
+    </div>`;
+  }).join('');
+}
+
+function renderReport() {
+  const data = {
+    details: S.details,
+    geo: S.geo,
+    generatedAt: Date.now(),
+    rooms: S.rooms
+      .map(r => ({
+        name: r,
+        photos: S.photos.filter(p => p.room === r).sort((a, b) => a.ts - b.ts)
+          .map(p => ({ url: urlFor(p), caption: p.caption, ts: p.ts })),
+      }))
+      .filter(r => r.photos.length),
+  };
+  const warn = $('report-warn'), missing = [];
+  if (!S.details.address) missing.push('property address');
+  if (!S.details.tenant) missing.push('tenant name');
+  if (!data.rooms.length) missing.push('photos (add some in Rooms)');
+  warn.hidden = !missing.length;
+  warn.textContent = missing.length ? `Report is incomplete — missing: ${missing.join(', ')}.` : '';
+  $('report-doc').innerHTML = buildReportHtml(data);
+  $('mail-btn').href = mailtoHref(S.details);
+}
+
+/* ================= routing ================= */
+function route() {
+  const h = location.hash.replace('#', '');
+  const cur = ['details', 'rooms', 'report'].includes(h) ? h : 'details';
+  document.querySelectorAll('.screen').forEach(s =>
+    s.classList.toggle('active', s.id === 'screen-' + cur));
+  document.querySelectorAll('nav a').forEach(a =>
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+  if (cur === 'rooms') renderRooms();
+  if (cur === 'report') renderReport();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ================= events ================= */
+$('screen-details').addEventListener('input', e => {
+  const f = e.target.dataset.field;
+  if (f) { S.details[f] = e.target.value.trim(); saveDetails(); }
+  if (f === 'reportType') syncDateLabel();
+});
+$('screen-rooms').addEventListener('change', e => {
+  if (e.target.matches('input[type=file]')) return addFiles(e.target);
+  const id = e.target.dataset.cap;
+  if (id) {
+    const p = S.photos.find(x => x.id === id);
+    if (p) { p.caption = e.target.value.trim(); dbPut(p); } // ponytail: re-writes the blob too; fine at this scale
+  }
+});
+$('screen-rooms').addEventListener('click', e => {
+  if (e.target.dataset.del) delPhoto(e.target.dataset.del);
+});
+function addRoom() {
+  const inp = $('new-room'), name = inp.value.trim();
+  if (!name) return;
+  if (!S.rooms.some(r => r.toLowerCase() === name.toLowerCase())) {
+    S.rooms.push(name); saveRooms();
+  }
+  inp.value = '';
+  renderRooms();
+}
+$('add-room-btn').addEventListener('click', addRoom);
+$('new-room').addEventListener('keydown', e => { if (e.key === 'Enter') addRoom(); });
+$('print-btn').addEventListener('click', () => window.print());
+
+/* ================= backup / restore / start over ================= */
+// Backup = one JSON file with photos as data URLs. Bigger than a zip, zero dependencies.
+const blobToDataUrl = blob => new Promise((res, rej) => {
+  const fr = new FileReader();
+  fr.onload = () => res(fr.result);
+  fr.onerror = () => rej(fr.error);
+  fr.readAsDataURL(blob);
+});
+
+async function exportBackup() {
+  banner('Preparing backup…');
+  const photos = [];
+  for (const p of S.photos)
+    photos.push({ id: p.id, room: p.room, caption: p.caption, ts: p.ts, data: await blobToDataUrl(p.blob) });
+  const payload = { app: 'deposit-shield', v: 1, exportedAt: Date.now(),
+    details: S.details, rooms: S.rooms, geo: S.geo, photos };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `deposit-shield-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  banner(`Backup downloaded — ${photos.length} photo${photos.length === 1 ? '' : 's'}. Keep it somewhere safe (email it to yourself).`, 'pass');
+}
+
+async function resetState() {
+  await dbClear();
+  Object.keys(urls).forEach(k => { URL.revokeObjectURL(urls[k]); delete urls[k]; });
+  S.photos = [];
+  S.details = { reportType: 'in' };
+  S.rooms = PRESET_ROOMS.slice();
+  S.geo = null;
+  saveDetails(); saveRooms(); saveGeo();
+}
+
+async function importBackup(file) {
+  let d;
+  try {
+    d = JSON.parse(await file.text());
+    if (d.app !== 'deposit-shield' || !Array.isArray(d.photos)) throw new Error('bad shape');
+  } catch { return banner('That file is not a Deposit Shield backup.', 'fail'); }
+  if (!confirm(`Restore this backup (${d.photos.length} photos)? It replaces everything currently on this device.`)) return;
+  await resetState();
+  S.details = Object.assign({ reportType: 'in' }, d.details); saveDetails();
+  if (Array.isArray(d.rooms) && d.rooms.length) { S.rooms = d.rooms.map(String); saveRooms(); }
+  if (d.geo) { S.geo = d.geo; saveGeo(); }
+  let skipped = 0;
+  for (const p of d.photos) {
+    try {
+      const blob = await (await fetch(p.data)).blob();
+      const rec = { id: String(p.id || uid()), room: String(p.room || ''), caption: String(p.caption || ''), ts: Number(p.ts) || Date.now(), blob };
+      await dbPut(rec);
+      S.photos.push(rec);
+    } catch { skipped++; }
+  }
+  fillDetailsForm();
+  route();
+  banner(`Backup restored — ${S.photos.length} photo${S.photos.length === 1 ? '' : 's'}${skipped ? `, ${skipped} skipped (unreadable)` : ''}.`, skipped ? '' : 'pass');
+}
+
+async function startOver() {
+  if (!confirm('Start a new inspection? This permanently deletes all details and photos on this device. Download a backup first if you want to keep them.')) return;
+  await resetState();
+  fillDetailsForm();
+  captureGeo();
+  route();
+  banner('Cleared — ready for a new inspection.', 'pass');
+}
+
+$('backup-btn').addEventListener('click', () => exportBackup().catch(e => banner(`Backup failed: ${e.message}`, 'fail')));
+$('restore-input').addEventListener('change', e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) importBackup(f).catch(err => banner(`Restore failed: ${err.message}`, 'fail'));
+});
+$('startover-btn').addEventListener('click', startOver);
+
+/* ================= demo mode (?demo) — obviously fake data only ================= */
+function demoPhotoBlob(label) {
+  const c = document.createElement('canvas');
+  c.width = 800; c.height = 600;
+  const x = c.getContext('2d');
+  x.fillStyle = '#c7c7c7'; x.fillRect(0, 0, 800, 600);
+  x.strokeStyle = '#9a9a9a'; x.lineWidth = 3; x.strokeRect(18, 18, 764, 564);
+  x.beginPath(); x.moveTo(18, 18); x.lineTo(782, 582); x.moveTo(782, 18); x.lineTo(18, 582);
+  x.strokeStyle = '#b2b2b2'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#4d4d4d'; x.textAlign = 'center';
+  x.font = 'bold 46px sans-serif'; x.fillText('DEMO PHOTO', 400, 275);
+  x.font = '30px sans-serif'; x.fillText(label, 400, 330);
+  x.font = '18px sans-serif'; x.fillText('Not a real photograph', 400, 372);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+}
+async function loadDemo() {
+  S.details = {
+    reportType: 'in',
+    address: '12 Example Street, Demoville, Testland 000000',
+    tenant: 'Test Tenant', landlord: 'Test Landlord', email: 'landlord@example.com',
+    moveIn: new Date().toISOString().slice(0, 10), rent: '12345', deposit: '54321',
+  };
+  saveDetails();
+  await dbClear();
+  Object.keys(urls).forEach(k => { URL.revokeObjectURL(urls[k]); delete urls[k]; });
+  S.photos = [];
+  S.rooms = PRESET_ROOMS.slice(); saveRooms();
+  const spec = [['Living Room', 2], ['Kitchen', 2], ['Bedroom', 2], ['Bathroom', 2]];
+  for (const [room, count] of spec) {
+    for (let i = 1; i <= count; i++) {
+      const blob = await demoPhotoBlob(`${room} ${i}`);
+      S.photos.push({
+        id: uid(), room, blob, ts: Date.now(),
+        caption: i === 1 ? `DEMO caption — example note for ${room.toLowerCase()}` : '',
+      });
+      await dbPut(S.photos[S.photos.length - 1]);
+    }
+  }
+  fillDetailsForm();
+  route();
+}
+
+/* ================= selftest (?selftest) ================= */
+function runSelftest() {
+  const results = [];
+  const ok = (name, cond) => { results.push([name, !!cond]); console.assert(cond, 'FAIL: ' + name); };
+  const scr = '<scr' + 'ipt>alert(1)</scr' + 'ipt>'; // split so it can't terminate this script tag
+  ok('esc escapes specials', esc('<b>&"\'') === '&lt;b&gt;&amp;&quot;&#39;');
+  ok('esc null/undefined safe', esc(null) === '' && esc(undefined) === '');
+  ok('fmtTs shape', /^\d{1,2} [A-Z][a-z]{2} \d{4}, \d{1,2}:\d{2} [ap]m$/.test(fmtTs(Date.UTC(2026, 0, 5, 10, 4))));
+  ok('fmtDate', fmtDate('2026-07-07') === '7 Jul 2026' && fmtDate('') === '');
+  ok('fmtMoney en-IN grouping', fmtMoney(1234567) === '₹12,34,567');
+  ok('fmtGeo null', fmtGeo(null) === 'Location not captured');
+  ok('fmtGeo coords', fmtGeo({ lat: 19.076, lon: -72.8777, acc: 12 }) === '19.07600° N, 72.87770° W (±12 m accuracy)');
+  const html = buildReportHtml({
+    details: { address: scr, tenant: 'T"&', landlord: 'L', moveIn: '2026-07-01' },
+    geo: null, generatedAt: 1700000000000,
+    rooms: [{ name: 'Kitchen<i>', photos: [{ url: 'u.jpg', caption: '<img src=x onerror=alert(1)>', ts: 1700000000000 }] }],
+  });
+  ok('report escapes address', html.includes('&lt;scr') && !html.includes(scr));
+  ok('report escapes caption', !html.includes('<img src=x') && html.includes('&lt;img src=x'));
+  ok('report escapes room name', html.includes('Kitchen&lt;i&gt;'));
+  ok('report geo fallback', html.includes('Location not captured'));
+  ok('report has declaration + sig lines', html.includes('Declaration') && (html.match(/sig-line/g) || []).length === 2);
+  ok('report defaults to move-in wording', html.includes('Move-in documentation') && html.includes('Move-in date'));
+  const outHtml = buildReportHtml({
+    details: { address: 'A', tenant: 'T', landlord: 'L', moveIn: '2026-07-01', reportType: 'out' },
+    geo: null, generatedAt: 1700000000000,
+    rooms: [{ name: 'Kitchen', photos: [{ url: 'u.jpg', caption: '', ts: 1700000000000 }] }],
+  });
+  ok('move-out report wording', outHtml.includes('Move-out documentation') && outHtml.includes('Move-out date')
+    && outHtml.includes('move-in baseline') && !outHtml.includes('Move-in date'));
+  ok('mailto encodes subject', mailtoHref({ address: 'A & B', email: 'x@y.z' }).includes('A%20%26%20B'));
+  ok('mailto move-out wording', decodeURIComponent(mailtoHref({ reportType: 'out', email: 'x@y.z' })).includes('at move-out'));
+  const pass = results.filter(r => r[1]).length;
+  const failed = results.filter(r => !r[1]).map(r => r[0]);
+  banner(`SELFTEST: ${pass}/${results.length} PASS${failed.length ? ' — FAILED: ' + failed.join(', ') : ''}`,
+    failed.length ? 'fail' : 'pass');
+  console.log('selftest', pass + '/' + results.length, failed);
+  // async: backup round-trip (blob → data URL → blob) must be lossless
+  (async () => {
+    try {
+      const src = new Blob(['x'.repeat(1000)], { type: 'image/jpeg' });
+      const back = await (await fetch(await blobToDataUrl(src))).blob();
+      if (back.size !== src.size || back.type !== src.type) throw new Error('size/type mismatch');
+      $('banner').textContent += ' · backup round-trip PASS';
+    } catch (e) {
+      banner('SELFTEST: backup round-trip FAILED — ' + e.message, 'fail');
+    }
+  })();
+}
+
+/* ================= init ================= */
+(async function init() {
+  try {
+    if (!window.indexedDB) throw new Error('no indexedDB');
+    // ponytail: race IDB against 3s — a hung IndexedDB open (some private modes/webviews) must not brick the app
+    S.photos = await Promise.race([
+      idb.all(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('IndexedDB timeout')), 3000)),
+    ]);
+  } catch (e) {
+    goMem();
+  }
+  fillDetailsForm();
+  captureGeo();
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('demo')) {
+    const b = $('demo-btn');
+    b.hidden = false;
+    b.addEventListener('click', loadDemo);
+    if (!S.photos.length) await loadDemo(); // fresh visit with ?demo: auto-fill so the flow is exercisable headlessly
+  }
+  if (qs.has('selftest')) runSelftest();
+  route();
+})();
+</script>
+</body>
+</html>

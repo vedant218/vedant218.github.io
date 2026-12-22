@@ -88,7 +88,7 @@
   nav .status { display: flex; align-items: center; gap: 8px; opacity: 0.65; }
   nav .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: blink 2.2s infinite; }
   @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
-  @media (max-width: 760px) { nav .status { display: none; } nav { font-size: 10px; } nav .links { gap: 12px; } }
+  @media (max-width: 760px) { nav .status { display: none; } nav { font-size: 10px; } nav .links { gap: 12px; } nav .links .hm { display: none; } }
 
   /* hero */
   header {
@@ -226,6 +226,29 @@
   #research .rstats .n { font-family: var(--disp); font-weight: 500; font-size: clamp(26px, 2.6vw, 44px); line-height: 1; }
   #research .rstats .mono { margin-top: 6px; display: block; }
 
+  /* builds: live demos */
+  #builds .lead { color: var(--mut); max-width: 60ch; margin: -12px 0 36px; }
+  #builds .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  #builds .build {
+    border: 1px solid var(--line); background: var(--panel);
+    display: flex; flex-direction: column; transition: border-color .3s, transform .3s;
+  }
+  #builds .build:hover { border-color: rgba(211, 249, 74, 0.45); transform: translateY(-4px); }
+  #builds .shot { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #1a1a18; }
+  #builds .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .6s; }
+  #builds .build:hover .shot img { transform: scale(1.03); }
+  #builds .bd { padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  #builds .rt, #builds .ft { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); }
+  #builds .ft { margin-top: auto; padding-top: 18px; }
+  #builds .build:hover .ft span:last-child { color: var(--acc); }
+  #builds h3 { font-family: var(--disp); font-weight: 500; font-size: 26px; }
+  #builds p { color: var(--mut); font-size: 14px; }
+  #builds .sub { margin: 56px 0 18px; color: var(--dim); display: block; }
+  #builds .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  #builds .row .build:hover { transform: none; border-color: var(--line); }
+  @media (max-width: 900px) { #builds .grid, #builds .row { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { #builds .build .ft span:first-child { display: none; } #builds .ft { justify-content: flex-end; } }
+
   /* open source shelf */
   #open .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   @media (max-width: 900px) { #open .row { grid-template-columns: 1fr; } }
@@ -304,8 +327,9 @@
   <a href="#top">VD·26</a>
   <div class="links">
     <a href="#work">Work</a>
-    <a href="#research">Research</a>
-    <a href="#open">Code</a>
+    <a href="#research" class="hm">Research</a>
+    <a href="#builds">Builds</a>
+    <a href="#open" class="hm">Code</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
     <a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
@@ -453,10 +477,83 @@
   </div>
 </section>
 
+<section id="builds" class="sec-pad">
+  <div class="kick">
+    <h2 class="rv">Builds</h2>
+    <span class="mono">03 — Live demos</span>
+  </div>
+  <p class="lead rv">Products and sites I've built on my own time in 2026. Each one runs in the browser; open it and click around.</p>
+  <div class="grid">
+    <a class="build rv" href="scroll-story/" target="_blank" rel="noopener">
+      <div class="shot"><img src="assets/builds/scroll-story.jpg" alt="Sivra One screenshot" loading="lazy" width="1000" height="625"></div>
+      <div class="bd">
+        <div class="rt mono"><span>Astro · three.js</span><span>Live</span></div>
+        <h3>Sivra One</h3>
+        <p>Launch site for a fictional turntable, told as one four-minute track. Scrolling moves through time, the tonearm is the progress bar, and the model is drawn in code with no downloaded assets.</p>
+        <div class="ft mono"><span>vedant218.github.io/scroll-story</span><span>Open ↗</span></div>
+      </div>
+    </a>
+    <a class="build rv" href="lamp-configurator/" target="_blank" rel="noopener">
+      <div class="shot"><img src="assets/builds/lamp-configurator.jpg" alt="Lamp Configurator screenshot" loading="lazy" width="1000" height="625"></div>
+      <div class="bd">
+        <div class="rt mono"><span>three.js · WebGL</span><span>Live</span></div>
+        <h3>Lamp Configurator</h3>
+        <p>A "build your lamp" page. Pick shade, finish, base, arm height and bulb warmth, and the desk lamp re-lights in real time.</p>
+        <div class="ft mono"><span>vedant218.github.io/lamp-configurator</span><span>Open ↗</span></div>
+      </div>
+    </a>
+    <a class="build rv" href="studio-landing/" target="_blank" rel="noopener">
+      <div class="shot"><img src="assets/builds/studio-landing.jpg" alt="Ranwar screenshot" loading="lazy" width="1000" height="625"></div>
+      <div class="bd">
+        <div class="rt mono"><span>Astro</span><span>Live</span></div>
+        <h3>Ranwar</h3>
+        <p>Full site for a fictional interior design studio in Mumbai. It sells how the studio works and what it charges, not only how its rooms look.</p>
+        <div class="ft mono"><span>vedant218.github.io/studio-landing</span><span>Open ↗</span></div>
+      </div>
+    </a>
+    <a class="build rv" href="deposit-shield/" target="_blank" rel="noopener">
+      <div class="shot"><img src="assets/builds/deposit-shield.jpg" alt="Deposit Shield screenshot" loading="lazy" width="1000" height="625"></div>
+      <div class="bd">
+        <div class="rt mono"><span>HTML · no backend</span><span>Live</span></div>
+        <h3>Deposit Shield</h3>
+        <p>Renters photograph a flat on day one and get a timestamped condition report for the landlord. Everything stays on the phone; nothing is uploaded.</p>
+        <div class="ft mono"><span>vedant218.github.io/deposit-shield</span><span>Open ↗</span></div>
+      </div>
+    </a>
+  </div>
+  <span class="sub mono rv">Full-stack apps</span>
+  <div class="row">
+    <div class="build rv">
+      <div class="bd">
+        <div class="rt mono"><span>Claude API</span><span>Node</span></div>
+        <h3>Voice Receptionist</h3>
+        <p>An AI phone desk for a small business. Talk to it in the browser; it checks the calendar, books a slot, and the booking appears on a live front-desk page.</p>
+        <div class="ft mono"><span>Needs a server</span><span>Demo on request</span></div>
+      </div>
+    </div>
+    <div class="build rv">
+      <div class="bd">
+        <div class="rt mono"><span>Claude API</span><span>Node</span></div>
+        <h3>Invoice Review</h3>
+        <p>Drop in a GST invoice as a PDF or photo. Claude extracts the fields with a confidence for each, and a bookkeeper only reviews the doubtful ones before export.</p>
+        <div class="ft mono"><span>Needs a server</span><span>Demo on request</span></div>
+      </div>
+    </div>
+    <div class="build rv">
+      <div class="bd">
+        <div class="rt mono"><span>Express · UPI</span><span>Node</span></div>
+        <h3>Get Paid</h3>
+        <p>Freelancers invoice a brand with one link and get paid by UPI, while scheduled email reminders do the chasing.</p>
+        <div class="ft mono"><span>Needs a server</span><span>Demo on request</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="open" class="sec-pad">
   <div class="kick">
     <h2 class="rv">Side projects</h2>
-    <span class="mono">03 — Code</span>
+    <span class="mono">04 — Code</span>
   </div>
   <div class="row">
     <a class="repo rv" href="https://github.com/vedant218/Khayaal" target="_blank" rel="noopener">
@@ -481,12 +578,12 @@
 <section id="about" class="sec-pad">
   <div class="kick">
     <h2 class="rv">About</h2>
-    <span class="mono">04 — Person</span>
+    <span class="mono">05 — Person</span>
   </div>
   <div class="wrap">
     <div class="bio">
       <p class="rv">I work on systems where <em>a wrong answer is expensive</em> — payments and medical imaging.</p>
-      <p class="sub rv">Computer Engineering at Thadomal Shahani, class of 2024. Joined Nimbbl as an intern in October 2024, SDE-1 since February 2025; everything in the case studies above is day-job work. The mammography research ran alongside those first months and is now in press with Springer. The side projects are older, from college. Most of what I actually spend time on is unglamorous: audit trails, idempotent retries, memory profiles.</p>
+      <p class="sub rv">Computer Engineering at Thadomal Shahani, class of 2024. Joined Nimbbl as an intern in October 2024, SDE-1 since February 2025; everything in the case studies above is day-job work. The mammography research ran alongside those first months and is now in press with Springer. The builds are recent, made in my own time; the older side projects are from college. Most of what I actually spend time on is unglamorous: audit trails, idempotent retries, memory profiles.</p>
     </div>
     <div class="stack rv">
       <h4>Languages</h4>
