@@ -459,6 +459,7 @@ try {
     import('three/addons/postprocessing/RenderPass.js'),
     import('three/addons/postprocessing/UnrealBloomPass.js'),
     import('three/addons/postprocessing/OutputPass.js'),
+    import('three/addons/postprocessing/ShaderPass.js'),
   ]);
   view = make3D(THREE, ...mods);
 } catch (e) {
@@ -474,7 +475,7 @@ view.onArm = cm => {
 };
 
 // ---------- 3D view ----------
-function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironment }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }) {
+function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironment }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -534,6 +535,18 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.addPass(new RenderPass(scene, camera));
+  // bloom blurs every pixel into its neighbours, so one NaN/Inf pixel (a degenerate normal, an extreme
+  // specular hit on some GPUs) would blacken the whole frame: replace those and cap the rest first
+  composer.addPass(new ShaderPass({
+    uniforms: { tDiffuse: { value: null } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+      void main() {
+        vec4 c = texture2D(tDiffuse, vUv);
+        bool bad = any(isnan(c)) || any(isinf(c)) || !(c.r < 1e4 && c.g < 1e4 && c.b < 1e4);
+        gl_FragColor = bad ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(clamp(c.rgb, 0.0, 48.0), c.a);
+      }`,
+  }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.55, 0.85);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -674,7 +687,7 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
   const lathe = pts => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 72);
   const SHADES = {
     cone: lathe([[0.36, -0.40], [0.07, 0], [0.035, 0.03]]),
-    dome: lathe([...Array(17)].map((_, i) => { const t = (Math.PI / 2) * (1 - i / 16); return [0.34 * Math.sin(t) + 0.005, 0.34 * Math.cos(t) - 0.34]; }).concat([[0.004, 0]])),
+    dome: lathe([...Array(17)].map((_, i) => { const t = Math.PI / 2 - (Math.PI / 2 - 0.11) * (i / 16); return [0.34 * Math.sin(t) + 0.005, 0.34 * Math.cos(t) - 0.34]; })), // stops 4 cm short of the axis: a point on the axis gives NaN normals
     drum: lathe([[0.22, -0.38], [0.22, 0], [0.05, 0.01]]),
   };
   const RIM = { cone: [0.36, -0.40], dome: [0.345, -0.34], drum: [0.22, -0.38] };
@@ -828,6 +841,7 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     // the shade aims at the desk a little ahead of itself, the way you would set it by hand
     const tx = px + 0.45, ty = -(0.09 + SHOULDER_Y);
     const aS = Math.atan2(tx - px, py - ty);
+    if (![a1, a2, aS, pose.yaw].every(Number.isFinite)) return; // keep the last good pose
     J.a1.g = a1; J.t2.g = a2 - a1; J.t3.g = aS - a2; J.yaw.g = pose.yaw;
   }
 
@@ -928,7 +942,7 @@ function make3D(THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironm
     cur.level = flick ? lg : ease(cur.level, lg);
 
     const kArm = dragging ? 170 : 55, cArm = dragging ? 17 : 6.5; // loose enough to overshoot and settle
-    for (const j of Object.values(J)) moving = stepSpring(j, dt, kArm, cArm) || moving;
+    for (const j of Object.values(J)) { moving = stepSpring(j, dt, kArm, cArm) || moving; if (!Number.isFinite(j.x)) { j.x = j.g; j.v = 0; } }
     moving = stepSpring(E, dt, 30, 11) || moving;
     moving = stepSpring(N, dt, 10, 6.3) || moving;
 
